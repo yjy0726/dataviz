@@ -1,0 +1,430 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>데이터 시각화 연습장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, exam week; quiet and practical
+   IDEA a plain native-feeling study app for phone and tablet: grouped lists, large page titles, a tab bar, nothing decorative
+   PICTURE the content itself: explanation text, code with its real output, one question at a time
+   COLOUR grouped grey background, white lists, black text, one green for actions and right answers, red only for wrong
+   TYPE system Korean (Apple SD Gothic Neo) with Noto Sans KR fallback; JetBrains Mono for code
+   LAYOUT one column up to 680px, top bar with back, bottom tab bar on every screen except the exam */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#000000);--card:light-dark(#ffffff,#1c1c1e);--ink:light-dark(#111114,#f2f2f4);--sub:light-dark(#6c6c72,#9a9aa1);--faint:light-dark(#a3a3aa,#6a6a70);--line:light-dark(#e2e2e6,#2e2e31);--acc:light-dark(#17694a,#40c08a);--no:light-dark(#c8372d,#ff6b5e);--code:light-dark(#f5f5f7,#121214);--sel:light-dark(#ececef,#2a2a2d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+code,pre,.mono{font-family:'JetBrains Mono','SF Mono',ui-monospace,Menlo,monospace}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.8) blur(16px);-webkit-backdrop-filter:saturate(1.8) blur(16px);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid transparent;transition:border-color .2s}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.bar.line{border-bottom-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;height:48px;gap:8px}
+.back{display:flex;align-items:center;gap:2px;background:none;border:0;color:var(--acc);font-size:17px;padding:8px 8px 8px 0;margin-left:-4px;cursor:pointer;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back svg{width:22px;height:22px;flex:none}
+.mid{position:absolute;left:50%;translate:-50% 0;font-weight:600;font-size:16px;opacity:0;transition:opacity .15s;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.bar.line .mid{opacity:1}
+/* page */
+main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+.page{animation:in .26s cubic-bezier(.25,.8,.25,1)}
+.page.fromleft{animation-name:inl}
+@keyframes in{from{opacity:0;transform:translateX(18px)}}
+@keyframes inl{from{opacity:0;transform:translateX(-18px)}}
+h1{font-weight:700;font-size:31px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 4px}
+h1.code{font:600 24px/1.35 'JetBrains Mono',monospace;letter-spacing:0;overflow-wrap:anywhere;margin-top:10px}
+.intro{color:var(--sub);margin:0 0 6px;font-size:15.5px}
+.sh{font-size:13px;color:var(--sub);margin:26px 4px 7px;display:flex;justify-content:space-between}
+.group{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:12px 14px 12px 16px;cursor:pointer;position:relative;min-height:50px}
+.row+.row::before{content:'';position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.row:active{background:var(--sel)}
+@media(hover:hover){.row:hover{background:color-mix(in srgb,var(--sel) 60%,transparent)}}
+.row .tx{flex:1;min-width:0}
+.row .t1{display:block;font-size:17px;line-height:1.35}
+.row .t1.mono{font-size:15px}
+.row .t2{display:block;font-size:13.5px;color:var(--sub);line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t2.wrapok{white-space:normal}
+.home .row{padding:18px 16px 18px 18px}
+.home .row .t1{font-size:20px;font-weight:600}
+.home .row .t2{font-size:14.5px;margin-top:4px;white-space:normal}
+.row .rt{color:var(--sub);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chev{width:9px;height:14px;flex:none;color:var(--faint)}
+.dots{display:flex;gap:3px;flex:none}
+.dots i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.o{background:var(--acc)}.dots i.n{background:var(--no)}
+.search{display:flex;align-items:center;gap:8px;background:light-dark(#e5e5ea,#1c1c1e);border-radius:10px;padding:0 10px;height:38px;margin:12px 0 2px}
+.search svg{width:17px;height:17px;color:var(--sub);flex:none}
+.search input{flex:1;border:0;background:none;font:17px -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink);height:100%;outline:none}
+.search input::placeholder{color:var(--sub)}
+/* reading */
+.expl{margin:0;padding:0;list-style:none;counter-reset:e;background:var(--card);border-radius:12px;padding:4px 0}
+.expl li{counter-increment:e;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:11px 16px;font-size:16.5px;line-height:1.65}
+.expl li+li{border-top:1px solid var(--line)}
+.expl li::before{content:counter(e);color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums;padding-top:2px}
+code{font-size:.86em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
+.expl b{font-weight:700}
+.lead{font-size:17px;margin:4px 0 0}
+.block{background:var(--card);border-radius:12px;overflow:hidden}
+.block .hd{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub);padding:9px 14px;border-bottom:1px solid var(--line)}
+.block pre{margin:0;padding:13px 16px;font-size:14px;line-height:1.65;overflow-x:auto;white-space:pre}
+.cpy{background:none;border:0;color:var(--acc);font-size:13px;cursor:pointer;padding:2px 0}
+.tk-k{color:light-dark(#a2369b,#e08fd8)}.tk-s{color:light-dark(#b23b1e,#f0a37f)}.tk-n{color:light-dark(#1f5fbf,#79b4ff)}.tk-c{color:var(--faint)}
+.out pre{color:var(--ink)}
+.note{margin-top:14px;font-size:15.5px;line-height:1.6;padding:0 4px}
+.note b{color:var(--no);font-weight:600;margin-right:6px}
+.dft{border-collapse:collapse;font:13.5px 'JetBrains Mono',monospace;width:100%}
+.dft td,.dft th{padding:7px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.dft tr:last-child td,.dft tr:last-child th{border-bottom:0}
+.dft th{color:var(--sub);font-weight:400}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+.pn button{background:var(--card);border:0;border-radius:12px;padding:11px 14px;text-align:left;cursor:pointer}
+.pn button:last-child{text-align:right}
+.pn small{display:block;font-size:12.5px;color:var(--sub)}
+.pn span{font-size:15px}
+.pn button[disabled]{visibility:hidden}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.985);opacity:.9}
+.btn.plain{background:var(--card);color:var(--acc)}
+.btn[disabled]{opacity:.4}
+.btns{display:flex;gap:10px;margin-top:14px}
+.link{background:none;border:0;color:var(--no);font-size:15px;cursor:pointer;padding:14px 4px}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+.qtop .dots i{width:9px;height:9px}
+.qtop .dots i.c{background:var(--ink)}
+.qtop>span:last-child{margin-left:auto;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ask{font-size:19px;font-weight:600;line-height:1.45;margin:16px 2px 4px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);font-size:13px;display:grid;place-items:center;color:var(--sub);margin-top:0}
+.opt pre{margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.55;padding-top:1px}
+.opt.t pre{font-family:inherit;font-size:16px}
+@media(hover:hover){.opt:hover:not([disabled]){border-color:var(--line)}}
+.opt.on{border-color:var(--ink)}
+.opt.on .k{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.opt.good{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.opt.good .k{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 7%,var(--card))}
+.opt.bad .k{background:var(--no);border-color:var(--no);color:#fff}
+.opt.bad{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:0 4px;font-size:16px;line-height:1.6;animation:in .2s}
+.fb b{font-weight:700;margin-right:8px}
+.fb.ok b{color:var(--acc)}.fb.no b{color:var(--no)}
+.sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:14px}
+.score{font-weight:700;font-size:56px;letter-spacing:-.03em;line-height:1;margin:22px 0 6px;font-variant-numeric:tabular-nums}
+.score small{font-size:22px;color:var(--sub);font-weight:500;letter-spacing:0}
+/* exam */
+.exam{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;animation:up .3s cubic-bezier(.25,.8,.25,1)}
+.exam[hidden]{display:none}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.exbar{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-top:env(safe-area-inset-top,0px)}
+.exbar .wrap{display:flex;align-items:center;gap:10px;height:50px}
+.exbar b{font-weight:600;font-size:16px}
+.exbar .tm{margin-left:auto;font:14px 'JetBrains Mono',monospace;color:var(--sub);font-variant-numeric:tabular-nums}
+.x{background:none;border:0;color:var(--acc);font-size:17px;cursor:pointer;padding:8px 0}
+.prog{height:3px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s ease}
+.exq{padding-top:16px;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.qno{font-size:14px;color:var(--sub);display:flex;justify-content:space-between}
+.exfoot{position:fixed;left:0;right:0;bottom:0;z-index:3;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.pal{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px}
+.pal button{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums}
+.pal button.a{background:var(--sel);color:var(--ink);border-color:var(--sel)}
+.pal button.c{border-color:var(--ink);color:var(--ink);font-weight:700}
+.exfoot .btns{margin:0}
+.exfoot .btn{height:46px;font-size:16px}
+.sheet{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.35);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet .box{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));animation:up .25s cubic-bezier(.25,.8,.25,1)}
+@media(min-width:600px){.sheet{align-items:center}.sheet .box{border-radius:16px;margin:20px}}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet p{margin:0 0 16px;color:var(--sub)}
+.sheet .btns{flex-direction:column;gap:8px;margin:0}
+.ut{display:grid;gap:0}
+.ut div{display:grid;grid-template-columns:6em minmax(0,1fr) 2.6em;gap:12px;align-items:center;padding:11px 16px;font-size:15.5px}
+.ut div+div{border-top:1px solid var(--line)}
+.ut .tr{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ut .tr i{display:block;height:100%;background:var(--acc);width:0;transition:width .7s ease}
+.ut .v{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.rv{background:var(--card);border-radius:12px;padding:14px 14px 16px;margin-bottom:10px}
+.rv .opts{margin-top:10px}
+.rv .block{border:1px solid var(--line)}
+.rv .opt{padding:10px 12px}
+.rv .opt:not(.good):not(.bad){border-color:var(--line);border-width:1px}
+@media(min-width:760px){h1{font-size:34px}.row .t1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="bar" id="bar"><div class="wrap"><span id="backslot"></span><span class="mid" id="mid"></span></div></div>
+<main><div class="wrap" id="view"></div></main>
+<div class="exam" id="exam" hidden></div>
+
+<script>
+{
+const UNITS = [{"n": "파이썬 기본", "ch": [{"n": "인덱싱·슬라이싱", "qs": [0, 1, 2], "ch": [{"n": "x[i]", "d": "i번 값 하나. 0부터, -1은 맨 뒤", "code": "x = [10, 20, 30, 40, 50]\nprint(x[0], x[-1])", "tip": null, "df": false, "out": "10 50"}, {"n": "x[a:b]", "d": "a부터 b 앞까지. 끝 미포함", "code": "x = [10, 20, 30, 40, 50]\nprint(x[1:4])", "tip": "x[1:4]는 3개. 4번은 안 들어감", "df": false, "out": "[20, 30, 40]"}, {"n": "x[a:b:c]", "d": "c칸씩 건너뛰기. 생략하면 처음/끝", "code": "x = [10, 20, 30, 40, 50]\nprint(x[::2], x[1::2])", "tip": null, "df": false, "out": "[10, 30, 50] [20, 40]"}, {"n": "x[::-1]", "d": "거꾸로", "code": "x = [10, 20, 30, 40, 50]\nprint(x[::-1])", "tip": null, "df": false, "out": "[50, 40, 30, 20, 10]"}], "note": null, "ex": ["리스트·문자열의 값은 번호(인덱스)로 꺼낸다. 첫 값이 **0번**", "음수 번호는 뒤에서 센다. `-1`이 마지막", "슬라이싱 `x[시작:끝:간격]`은 여러 값을 잘라 새 리스트를 만든다. **끝 번호는 포함하지 않는다**", "생략하면 시작은 처음, 끝은 마지막까지, 간격은 1. 간격이 음수면 뒤에서 앞으로", "없는 번호를 인덱싱하면 IndexError. 슬라이싱은 범위를 넘어도 오류 없이 있는 만큼만"]}, {"n": "연산자", "qs": [3, 4, 5, 20], "ch": [{"n": "/  //  %", "d": "나누기(항상 실수) / 몫 / 나머지", "code": "print(17 / 5, 17 // 5, 17 % 5)", "tip": null, "df": false, "out": "3.4 3 2"}, {"n": "**", "d": "거듭제곱. 오른쪽부터 계산", "code": "print(2 ** 3, 2 ** 3 ** 2)", "tip": null, "df": false, "out": "8 512"}, {"n": "and  or  not", "d": "둘 다 / 하나라도 / 반대", "code": "print(3 > 1 and 2 > 5, 3 > 1 or 2 > 5, not 3 > 1)", "tip": null, "df": false, "out": "False True False"}, {"n": "in", "d": "포함 여부", "code": "print('th' in 'python', 3 in [1, 2])", "tip": null, "df": false, "out": "True False"}], "note": null, "ex": ["`/`는 결과가 항상 실수, `//`는 몫, `%`는 나머지. `17 = 5 × 3 + 2`이면 `17 // 5 = 3`, `17 % 5 = 2`", "`**`는 거듭제곱. 여러 개면 **오른쪽부터** 계산: `2 ** 3 ** 2 = 2 ** 9`", "비교(`>`, `==`, `!=`)의 결과는 True 또는 False", "`and`는 둘 다 참일 때만 참, `or`는 하나라도 참이면 참, `not`은 반대", "`in`은 포함 여부. 문자열에서는 부분 문자열, 리스트에서는 원소를 찾는다"]}, {"n": "자료형", "qs": [6, 7, 8, 9], "ch": [{"n": "type()", "d": "자료형 확인. 따옴표 있으면 str", "code": "print(type('3.14'), type(3.14), type(True))", "tip": null, "df": false, "out": "<class 'str'> <class 'float'> <class 'bool'>"}, {"n": "int()  float()  str()", "d": "자료형 바꾸기. int는 소수점 아래를 버림(0 쪽으로)", "code": "print(int(3.9), float('2'), str(5) + '개')", "tip": null, "df": false, "out": "3 2.0 5개"}, {"n": "round()", "d": "정확히 .5이면 짝수 쪽으로", "code": "print(round(2.5), round(3.5), round(3.14159, 2))", "tip": null, "df": false, "out": "2 4 3.14"}, {"n": "글자 + 글자", "d": "이어 붙이기. 글자 * 수는 반복", "code": "print('3' + '4', 'ab' * 3)", "tip": "'3' + 4 는 TypeError", "df": false, "out": "34 ababab"}], "note": null, "ex": ["기본 자료형: **int**(정수), **float**(실수), **str**(문자열), **bool**(True/False)", "따옴표로 감싸면 숫자처럼 보여도 str. `'3' + '4'`는 `'34'`", "형 변환: `int()`, `float()`, `str()`. `int()`는 소수점 아래를 **버린다**(반올림 아님)", "`round()`는 정확히 .5일 때 **가까운 짝수**로: `round(2.5) = 2`", "str과 int를 `+`로 더하면 TypeError"]}, {"n": "range·컴프리헨션", "qs": [10, 11, 12, 13], "ch": [{"n": "range(시작, 끝, 간격)", "d": "끝 미포함. 정수만", "code": "print(list(range(5)), list(range(1, 10, 3)), list(range(5, 0, -2)))", "tip": null, "df": false, "out": "[0, 1, 2, 3, 4] [1, 4, 7] [5, 3, 1]"}, {"n": "[식 for i in ...]", "d": "리스트를 한 줄로 만들기", "code": "print([i * i for i in range(4)])", "tip": null, "df": false, "out": "[0, 1, 4, 9]"}, {"n": "[식 for ... if 조건]", "d": "조건에 맞는 것만", "code": "print([i for i in range(10) if i % 3 == 0])", "tip": null, "df": false, "out": "[0, 3, 6, 9]"}], "note": null, "ex": ["`range(시작, 끝, 간격)`은 정수 수열. **끝은 포함하지 않는다**. `range(5)`는 0~4", "range 자체를 print하면 `range(0, 5)`로 나온다. 값을 보려면 `list()`로 감싼다", "리스트 컴프리헨션 `[식 for 변수 in 반복 if 조건]`: 조건을 통과한 값마다 식을 계산해 리스트로 만든다", "if 부분은 생략할 수 있다"]}, {"n": "딕셔너리·문자열", "qs": [14, 15, 16, 17, 18], "ch": [{"n": "d[키]", "d": "값 읽기. 없는 키면 KeyError", "code": "d = {'국어': 90, '수학': 80}\nprint(d['수학'])", "tip": null, "df": false, "out": "80"}, {"n": "d.get(키, 기본값)", "d": "없는 키면 기본값", "code": "d = {'국어': 90}\nprint(d.get('과학', 0), d.get('과학'))", "tip": null, "df": false, "out": "0 None"}, {"n": "s.split(구분자)", "d": "나눠서 리스트로", "code": "print('1907-10-01'.split('-'))", "tip": null, "df": false, "out": "['1907', '10', '01']"}, {"n": "s.strip()", "d": "앞뒤 공백·탭 제거", "code": "print('[' + '\\t2024 '.strip() + ']')", "tip": null, "df": false, "out": "[2024]"}, {"n": "s.replace(a, b)", "d": "a를 b로 바꾸기", "code": "print('2024-01-05'.replace('-', '/'))", "tip": null, "df": false, "out": "2024/01/05"}, {"n": "'-'.join(리스트)", "d": "사이에 끼워 붙이기", "code": "print('-'.join(['a', 'b', 'c']))", "tip": null, "df": false, "out": "a-b-c"}], "note": null, "ex": ["딕셔너리는 **키: 값** 쌍의 모음. `d[키]`로 값을 읽고, 없는 키면 KeyError", "`d.get(키, 기본값)`은 없는 키면 기본값을 돌려준다. 기본값을 생략하면 None", "문자열 메서드는 새 문자열을 돌려줄 뿐 **원래 문자열은 바뀌지 않는다**", "`split` → 리스트, `join` → 문자열, `strip` → 앞뒤 공백·탭 제거, `replace` → 바꾸기"]}, {"n": "math", "qs": [19], "ch": [{"n": "math.radians(도)", "d": "도 → 라디안", "code": "import math\nprint(math.radians(180))", "tip": null, "df": false, "out": "3.141592653589793"}, {"n": "math.sin(라디안)", "d": "라디안을 받음", "code": "import math\nprint(round(math.sin(math.radians(90)), 3), round(math.sin(90), 3))", "tip": "sin(90)은 90라디안으로 계산됨", "df": false, "out": "1.0 0.894"}], "note": null, "ex": ["`import math` 후 사용", "삼각함수(`sin`, `cos`, `tan`)는 각을 **라디안**으로 받는다", "도 → 라디안: **라디안 = 도 × π ÷ 180**. 함수는 `math.radians()`", "`math.sin(90)`은 90도가 아니라 90라디안의 사인"]}], "note": "파이썬 문법 자체. 출력 맞히기 문제가 많이 나오는 곳"}, {"n": "NumPy", "ch": [{"n": "배열 만들기", "qs": [21, 22, 23, 24, 25], "ch": [{"n": "np.array(리스트)", "d": "배열. 같은 자료형만 저장", "code": "print(np.array([1, 2.5, 3]), np.array([1, '2']))", "tip": "섞이면 실수 또는 글자로 통일", "df": false, "out": "[1.  2.5 3. ] ['1' '2']"}, {"n": "np.arange(시작, 끝, 간격)", "d": "끝 미포함, 소수 간격 가능", "code": "print(np.arange(5), np.arange(0, 2, 0.5))", "tip": null, "df": false, "out": "[0 1 2 3 4] [0.  0.5 1.  1.5]"}, {"n": "np.linspace(시작, 끝, 개수)", "d": "끝 포함, 개수로 나눔", "code": "print(np.linspace(0, 1, 5))", "tip": null, "df": false, "out": "[0.   0.25 0.5  0.75 1.  ]"}, {"n": "np.zeros / np.ones", "d": "0 또는 1로 채운 배열", "code": "print(np.zeros(3), np.ones((2, 2)))", "tip": null, "df": false, "out": "[0. 0. 0.] [[1. 1.]\n [1. 1.]]"}, {"n": ".shape  .ndim  .size", "d": "(행, 열) / 차원 / 전체 개수. 괄호 없음", "code": "a = np.array([[1, 2, 3], [4, 5, 6]])\nprint(a.shape, a.ndim, a.size, a.dtype)", "tip": null, "df": false, "out": "(2, 3) 2 6 int64"}], "note": null, "ex": ["NumPy 배열(ndarray)은 **같은 자료형** 값만 담는다. 섞으면 넓은 쪽으로 통일: 정수+실수 → 실수, 숫자+글자 → 글자", "`np.arange`는 **간격**을 정하고 끝 미포함. `np.linspace`는 **개수**를 정하고 끝 포함", "속성: `shape`(모양), `ndim`(차원 수), `size`(전체 개수), `dtype`(자료형). 괄호 없이 쓴다", "print하면 쉼표 없이 공백으로 구분: `[1 2 3]`"]}, {"n": "reshape", "qs": [26, 27], "ch": [{"n": "a.reshape(행, 열)", "d": "개수가 같아야 모양 변경", "code": "print(np.arange(6).reshape(2, 3))", "tip": null, "df": false, "out": "[[0 1 2]\n [3 4 5]]"}, {"n": "-1", "d": "나머지를 자동 계산", "code": "print(np.arange(8).reshape(-1, 2).shape)", "tip": "나누어떨어지지 않으면 ValueError", "df": false, "out": "(4, 2)"}], "note": null, "ex": ["원소 개수는 그대로 두고 **모양만** 바꾼다. 행 × 열 = 전체 개수여야 한다", "`-1`을 한 곳에 쓰면 나머지 크기를 자동으로 계산한다", "개수가 맞지 않으면 ValueError"]}, {"n": "배열 인덱싱", "qs": [28, 29, 30, 31], "ch": [{"n": "a[행, 열]", "d": "값 하나", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[1, 2], a[-1, -1])", "tip": null, "df": false, "out": "6 11"}, {"n": "a[행]", "d": "한 줄 전체", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[0])", "tip": null, "df": false, "out": "[0 1 2 3]"}, {"n": "a[:, 열]", "d": "한 열 전체 (1차원)", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[:, 1])", "tip": null, "df": false, "out": "[1 5 9]"}, {"n": "a[r1:r2, c1:c2]", "d": "사각형으로 잘라내기", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[1:, 2:])", "tip": null, "df": false, "out": "[[ 6  7]\n [10 11]]"}], "note": null, "ex": ["2차원 배열은 `a[행, 열]`. 둘 다 0부터", "`:`는 그 축 전체. `a[:, 1]`은 모든 행의 1열", "**정수로 고른 축은 사라지고**, 슬라이스로 고른 축은 남는다: `a[1, 2]` 값 하나, `a[1]` 1차원, `a[1:2]` 2차원", "슬라이싱 규칙(끝 미포함, 음수 번호, 간격)은 리스트와 같다"]}, {"n": "axis 계산", "qs": [32, 33], "ch": [{"n": "axis=0", "d": "위아래로 계산 → 열마다 하나", "code": "a = np.arange(12).reshape(3, 4)\nprint(a.sum(axis=0))", "tip": null, "df": false, "out": "[12 15 18 21]"}, {"n": "axis=1", "d": "좌우로 계산 → 행마다 하나", "code": "a = np.arange(12).reshape(3, 4)\nprint(a.sum(axis=1))", "tip": null, "df": false, "out": "[ 6 22 38]"}, {"n": "axis 없음", "d": "전체를 하나로", "code": "a = np.arange(12).reshape(3, 4)\nprint(a.sum(), a.mean())", "tip": null, "df": false, "out": "66 5.5"}], "note": null, "ex": ["`axis`는 계산이 진행되는 축. 그 축은 결과에서 **없어진다**", "**axis=0**: 위에서 아래로 계산 → 열마다 값 하나. shape (3, 4) → (4,)", "**axis=1**: 왼쪽에서 오른쪽으로 계산 → 행마다 값 하나. shape (3, 4) → (3,)", "axis를 안 쓰면 전체에서 값 하나", "`sum`, `mean`, `max`, `min`, `argmax` 모두 같은 규칙"]}, {"n": "연산·브로드캐스팅", "qs": [34, 35, 36, 37], "ch": [{"n": "a * b", "d": "같은 자리끼리 곱", "code": "a = np.array([[1, 2], [3, 4]])\nprint(a * a)", "tip": null, "df": false, "out": "[[ 1  4]\n [ 9 16]]"}, {"n": "a @ b", "d": "행렬곱 (= a.dot(b))", "code": "a = np.array([[1, 2], [3, 4]])\nprint(a @ a)", "tip": null, "df": false, "out": "[[ 7 10]\n [15 22]]"}, {"n": "브로드캐스팅", "d": "모양이 달라도 자동으로 늘려 계산", "code": "print(np.array([[0], [10]]) + np.array([1, 2, 3]))", "tip": "끝 축부터 비교해 같거나 한쪽이 1이어야 함", "df": false, "out": "[[ 1  2  3]\n [11 12 13]]"}], "note": null, "ex": ["산술 연산(`+ - * / **`)은 **같은 위치 원소끼리** 계산", "행렬곱은 `@` 또는 `dot`. 모양 (n, k) @ (k, m) → (n, m)", "배열과 숫자의 연산은 모든 원소에 적용된다", "**브로드캐스팅**: 모양이 다르면 크기가 1인 축을 늘려서 맞춘다. 뒤 축부터 비교해 **같거나 한쪽이 1**이면 가능, 아니면 ValueError"]}, {"n": "통계 함수", "qs": [38, 39], "ch": [{"n": "mean / median", "d": "평균 / 중앙값", "code": "x = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nprint(x.mean(), np.median(x))", "tip": null, "df": false, "out": "5.0 4.5"}, {"n": "std / var", "d": "표준편차 / 분산. NumPy 기본 ddof=0", "code": "x = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nprint(x.std(), x.var(), round(x.std(ddof=1), 3))", "tip": "pandas std는 기본 ddof=1", "df": false, "out": "2.0 4.0 2.138"}, {"n": "max / argmax", "d": "최댓값 / 그 위치", "code": "x = np.array([3, 9, 2, 9])\nprint(x.max(), x.argmax())", "tip": null, "df": false, "out": "9 1"}, {"n": "np.percentile(x, q)", "d": "q% 위치 값. 25는 Q1", "code": "x = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nprint(np.percentile(x, 25), np.percentile(x, 75))", "tip": null, "df": false, "out": "4.0 5.5"}], "note": null, "ex": ["`mean` 평균, `median` 중앙값(정렬 후 가운데. 개수가 짝수면 가운데 두 값의 평균)", "**분산** = (각 값 − 평균)²의 평균, **표준편차** = √분산", "NumPy `std`·`var`는 기본 **ddof=0**(n으로 나눔), pandas는 기본 **ddof=1**(n−1로 나눔). 같은 데이터라도 값이 다르다", "`np.percentile(x, q)`: q% 위치의 값. 위치가 값 사이면 선형 보간", "`argmax`·`argmin`은 값이 아닌 **위치**. 같은 값이 여럿이면 첫 위치"]}, {"n": "조건으로 고르기", "qs": [40, 41, 42, 43], "ch": [{"n": "t[조건]", "d": "참인 값만", "code": "t = np.array([10, 20, 30, 40])\nprint(t > 25, t[t > 25])", "tip": null, "df": false, "out": "[False False  True  True] [30 40]"}, {"n": "& | ~ 와 괄호", "d": "그리고 / 또는 / 아님. and, or 금지", "code": "t = np.array([10, 20, 30, 40])\nprint(t[(t > 15) & (t < 35)])", "tip": null, "df": false, "out": "[20 30]"}, {"n": "np.where(조건, 참, 거짓)", "d": "조건에 따라 값 고르기", "code": "t = np.array([1, 5, 2, 7])\nprint(np.where(t > 4, 'H', 'L'), np.where(t > 4))", "tip": null, "df": false, "out": "['L' 'H' 'L' 'H'] (array([1, 3]),)"}, {"n": "np.nan / np.nanmean", "d": "결측. 섞이면 결과도 nan", "code": "x = np.array([1, np.nan, 3])\nprint(np.mean(x), np.nanmean(x), np.isnan(x))", "tip": null, "df": false, "out": "nan 2.0 [False  True False]"}], "note": null, "ex": ["배열을 비교하면 원소마다 True/False인 배열이 생긴다", "그 배열을 `[ ]`에 넣으면 True 자리의 값만 남는다(불리언 인덱싱)", "조건 여러 개: `&`(그리고), `|`(또는), `~`(아님). **각 조건은 괄호로**. `and`, `or`는 ValueError", "`np.where(조건, A, B)`: 참이면 A, 거짓이면 B. 조건만 주면 참인 위치", "`np.nan`이 섞이면 `mean` 등의 결과도 nan. `np.nanmean` 등은 nan을 빼고 계산"]}], "note": "숫자 배열 계산. axis와 슬라이싱이 핵심"}, {"n": "Pandas", "ch": [{"n": "Series·DataFrame", "qs": [44, 58], "ch": [{"n": "pd.Series", "d": "이름표(index) 붙은 1차원", "code": "s = pd.Series([1, 2], index=['a', 'b'])\nprint(s)", "tip": null, "df": false, "out": "a    1\nb    2\ndtype: int64"}, {"n": "pd.DataFrame", "d": "표. 행 index + 열 columns", "code": "print(df)", "tip": null, "df": true, "out": "   이름  반    점수\n0  민수  1  80.0\n1  지아  2  95.0\n2  현우  1  70.0\n3  서연  2   NaN"}, {"n": "df.shape", "d": "(행 수, 열 수)", "code": "print(df.shape)", "tip": null, "df": true, "out": "(4, 3)"}, {"n": "이름표끼리 계산", "d": "index가 같은 것끼리. 짝 없으면 NaN", "code": "s1 = pd.Series([1, 2], index=['a', 'b'])\ns2 = pd.Series([10, 20], index=['b', 'c'])\nprint((s1 + s2).tolist())", "tip": null, "df": false, "out": "[nan, 12.0, nan]"}], "note": null, "ex": ["**Series**: 값 + index(이름표)의 1차원 자료", "**DataFrame**: 같은 index를 공유하는 Series 여러 개가 열로 모인 표", "index를 따로 주지 않으면 0, 1, 2, …", "두 Series의 연산은 위치가 아니라 **index가 같은 것끼리**. 짝이 없으면 NaN", "`shape`는 (행 수, 열 수). index는 열로 세지 않는다"]}, {"n": "파일 읽기·확인", "qs": [82], "ch": [{"n": "pd.read_csv(파일, encoding=)", "d": "한글 깨지면 encoding='cp949'", "code": null, "tip": "파일을 안 올리면 FileNotFoundError", "df": false}, {"n": "head / tail", "d": "앞 / 뒤 n행 (기본 5)", "code": "print(df.head(2))", "tip": null, "df": true, "out": "   이름  반    점수\n0  민수  1  80.0\n1  지아  2  95.0"}, {"n": "info()", "d": "열 이름, 자료형, 비어 있지 않은 개수", "code": null, "tip": "결측 개수 = 전체 행 − non-null", "df": false}, {"n": "describe()", "d": "숫자 열의 개수·평균·표준편차·최솟값·사분위수·최댓값", "code": "print(df['점수'].describe().round(2).tolist())", "tip": null, "df": true, "out": "[3.0, 81.67, 12.58, 70.0, 75.0, 80.0, 87.5, 95.0]"}, {"n": "value_counts()", "d": "값마다 개수", "code": "print(df['반'].value_counts().to_dict())", "tip": null, "df": true, "out": "{1: 2, 2: 2}"}], "note": null, "ex": ["`pd.read_csv(경로)`: CSV 파일 → DataFrame. 한글이 깨지면 `encoding='cp949'`", "구분자가 쉼표가 아니면 `sep=`, 첫 줄이 열 이름이 아니면 `header=None`", "읽은 뒤 확인 순서: `shape` → `head()` → `info()` → `describe()` → `value_counts()`", "`info()`의 Non-Null Count로 결측 개수를 구한다: **전체 행 수 − non-null 수**"]}, {"n": "행·열 고르기", "qs": [45, 46, 49], "ch": [{"n": "df['열']", "d": "열 하나 → Series", "code": "print(df['이름'].tolist())", "tip": null, "df": true, "out": "['민수', '지아', '현우', '서연']"}, {"n": "df[['열1', '열2']]", "d": "열 여러 개 → DataFrame. 대괄호 두 겹", "code": "print(df[['이름', '점수']].shape)", "tip": null, "df": true, "out": "(4, 2)"}, {"n": "df.loc[행이름, 열이름]", "d": "이름표 기준, 끝 포함", "code": "print(df.loc[1:2, '이름'].tolist())", "tip": null, "df": true, "out": "['지아', '현우']"}, {"n": "df.iloc[행번호, 열번호]", "d": "위치 기준, 끝 미포함", "code": "print(df.iloc[1:2, 0].tolist())", "tip": null, "df": true, "out": "['지아']"}, {"n": "df[조건]", "d": "조건에 맞는 행. 두 조건은 & | 와 괄호", "code": "print(df[(df['반'] == 1) & (df['점수'] >= 75)]['이름'].tolist())", "tip": null, "df": true, "out": "['민수']"}], "note": null, "ex": ["`df['열']` → Series, `df[['열1', '열2']]` → DataFrame", "**loc**: index 이름과 열 이름으로 고른다. 슬라이스 **끝 포함**", "**iloc**: 위치 번호로 고른다. 슬라이스 **끝 미포함**", "index가 0, 1, 2…여도 `loc[1:3]`은 3행, `iloc[1:3]`은 2행", "조건으로 행 고르기: `df[조건]`. 조건 여러 개는 `&`, `|`와 괄호. 행과 열을 함께: `df.loc[조건, '열']`"]}, {"n": "결측치", "qs": [47, 48, 51, 52, 57], "ch": [{"n": "isnull().sum()", "d": "열마다 결측 개수", "code": "print(df.isnull().sum().tolist())", "tip": null, "df": true, "out": "[0, 0, 1]"}, {"n": "fillna(값)", "d": "결측을 값으로", "code": "print(df['점수'].fillna(0).tolist())", "tip": "결과를 다시 넣어야 바뀜: df['점수'] = ...", "df": true, "out": "[80.0, 95.0, 70.0, 0.0]"}, {"n": "dropna()", "d": "결측 있는 행 삭제", "code": "print(df.dropna().shape)", "tip": null, "df": true, "out": "(3, 3)"}, {"n": "ffill() / bfill()", "d": "앞 값 / 뒤 값으로 채우기", "code": "s = pd.Series([1, None, None, 4])\nprint(s.ffill().tolist(), s.bfill().tolist())", "tip": "fillna(method='bfill')은 pandas 2.x에서 경고, 앞으로 오류. bfill()을 씀", "df": false, "out": "[1.0, 1.0, 1.0, 4.0] [1.0, 4.0, 4.0, 4.0]"}, {"n": "mean / count", "d": "결측은 빼고 계산", "code": "print(df['점수'].mean(), df['점수'].count())", "tip": null, "df": true, "out": "81.66666666666667 3"}], "note": null, "ex": ["비어 있는 값은 **NaN**. 정수 열에 NaN이 있으면 실수형으로 바뀐다", "찾기: `isnull()`(= `isna()`)은 True/False, 뒤에 `.sum()`을 붙이면 개수", "채우기: `fillna(값)`, `ffill()`(바로 앞 값), `bfill()`(바로 뒤 값). 지우기: `dropna()`", "이 함수들은 **새 결과를 돌려줄 뿐** 원본을 바꾸지 않는다. 바꾸려면 다시 대입", "`mean`, `sum`, `count` 등은 NaN을 빼고 계산"]}, {"n": "열 추가·삭제·정렬", "qs": [53, 54], "ch": [{"n": "df['새 열'] = 값", "d": "없으면 추가, 있으면 덮어씀", "code": "df['합격'] = df['점수'] >= 75\nprint(df['합격'].tolist())", "tip": null, "df": true, "out": "[True, True, False, False]"}, {"n": "df.drop('열', axis=1)", "d": "열 삭제. 원본은 그대로", "code": "print(df.drop('반', axis=1).columns.tolist(), df.columns.tolist())", "tip": "df = df.drop(...) 으로 다시 넣기", "df": true, "out": "['이름', '점수'] ['이름', '반', '점수']"}, {"n": "sort_values('열', ascending=False)", "d": "정렬. False면 내림차순, NaN은 맨 뒤", "code": "print(df.sort_values('점수', ascending=False)['이름'].tolist())", "tip": null, "df": true, "out": "['지아', '민수', '현우', '서연']"}], "note": null, "ex": ["`df['새 열'] = 값 또는 계산식`. 같은 이름이 있으면 덮어쓴다", "`drop(이름, axis=1)`은 열 삭제, `axis=0`(기본)은 행 삭제. 원본은 그대로", "`sort_values('열')`은 오름차순, `ascending=False`는 내림차순. NaN은 맨 뒤"]}, {"n": "값 바꾸기·구간", "qs": [55, 56, 59], "ch": [{"n": "map(사전)", "d": "하나씩 바꿈. 사전에 없으면 NaN", "code": "s = pd.Series(['male', 'female', 'kid'])\nprint(s.map({'male': 0, 'female': 1}).tolist())", "tip": null, "df": false, "out": "[0.0, 1.0, nan]"}, {"n": "replace(사전)", "d": "특정 값만. 나머지는 그대로", "code": "s = pd.Series(['male', 'female', 'kid'])\nprint(s.replace({'male': 0, 'female': 1}).tolist())", "tip": null, "df": false, "out": "[0, 1, 'kid']"}, {"n": "apply(함수)", "d": "값마다 함수 적용", "code": "s = pd.Series([1, 2, 3])\nprint(s.apply(lambda v: v * 10).tolist())", "tip": null, "df": false, "out": "[10, 20, 30]"}, {"n": "pd.to_numeric(s, errors='coerce')", "d": "글자 → 숫자. 못 바꾸면 NaN", "code": "print(pd.to_numeric(pd.Series(['12', '-']), errors='coerce').tolist())", "tip": null, "df": false, "out": "[12.0, nan]"}, {"n": "pd.cut(s, bins=)", "d": "구간 나누기. (왼쪽 제외, 오른쪽 포함]", "code": "print([str(v) for v in pd.cut([0, 5, 15], bins=[0, 10, 20])])", "tip": "0을 넣으려면 include_lowest=True", "df": false, "out": "['nan', '(0.0, 10.0]', '(10.0, 20.0]']"}], "note": null, "ex": ["`map(사전)`: 모든 값을 사전대로 바꾼다. 사전에 없는 값은 **NaN**", "`replace(사전)`: 사전에 있는 값만 바꾸고 나머지는 그대로", "`apply(함수)`: 값마다 함수를 적용", "`pd.to_numeric(s, errors='coerce')`: 숫자로 바꾸고, 못 바꾸는 값은 NaN", "`pd.cut(값, bins=경계)`: 구간으로 나눈다. 기본 구간은 **(a, b]**, 왼쪽 경계 제외. 첫 경계값을 넣으려면 `include_lowest=True`"]}, {"n": "그룹 요약", "qs": [50], "ch": [{"n": "groupby('기준')['열'].함수()", "d": "'~별' 평균·합계", "code": "print(df.groupby('반')['점수'].mean().to_dict())", "tip": null, "df": true, "out": "{1: 75.0, 2: 95.0}"}, {"n": "agg(['count', 'max'])", "d": "여러 요약을 한 번에", "code": "print(df.groupby('반')['점수'].agg(['count', 'max']))", "tip": null, "df": true, "out": "   count   max\n반             \n1      2  80.0\n2      1  95.0"}], "note": null, "ex": ["`groupby('기준 열')`: 기준 값이 같은 행끼리 묶는다", "묶은 뒤 열을 고르고 요약 함수: `df.groupby('반')['점수'].mean()`", "결과의 index는 기준 값. 요약 여러 개는 `agg(['mean', 'max'])`", "NaN은 요약에서 빠진다"]}, {"n": "합치기·저장", "qs": [], "ch": [{"n": "pd.concat([a, b])", "d": "위아래로 이어 붙이기", "code": "a = pd.DataFrame({'v': [1]}); b = pd.DataFrame({'v': [2]})\nprint(pd.concat([a, b]).shape)", "tip": null, "df": false, "out": "(2, 1)"}, {"n": "pd.merge(a, b, on='열')", "d": "공통 열로 옆으로 합치기", "code": "a = pd.DataFrame({'k': [1, 2], 'x': [5, 6]}); b = pd.DataFrame({'k': [2, 3], 'y': [7, 8]})\nprint(pd.merge(a, b, on='k'))", "tip": "기본은 양쪽에 다 있는 것만", "df": false, "out": "   k  x  y\n0  2  6  7"}, {"n": "df.to_csv('파일.csv', index=False)", "d": "저장. index=False 없으면 번호 열 추가", "code": null, "tip": null, "df": false}], "note": null, "ex": ["`pd.concat([a, b])`: 위아래로 이어 붙인다. `axis=1`이면 옆으로", "`pd.merge(a, b, on='열')`: 공통 열 값이 같은 행끼리 옆으로 합친다. 기본은 양쪽에 다 있는 값만(`how='inner'`)", "`df.to_csv('파일.csv', index=False)`: 저장. `index=False`가 없으면 index가 열로 저장된다"]}], "note": "표 데이터 다루기. loc과 iloc, 결측치가 핵심"}, {"n": "Matplotlib", "ch": [{"n": "기본 그래프", "qs": [60, 61, 62, 63], "ch": [{"n": "plt.plot(x, y)", "d": "변화(시간 순서) → 선", "code": "plt.plot([1, 2, 3], [5, 7, 4], marker='o', label='기온')", "tip": null, "df": false, "out": null}, {"n": "plt.bar(x, h)", "d": "크기 비교 → 막대. 가로는 barh", "code": "plt.bar(['A', 'B'], [3, 5])", "tip": null, "df": false, "out": null}, {"n": "plt.scatter(x, y)", "d": "두 수치의 관계 → 점", "code": "plt.scatter([1, 2, 3], [2, 4, 5], s=30, alpha=0.5)", "tip": null, "df": false, "out": null}, {"n": "plt.hist(x, bins=)", "d": "분포 → 히스토그램. bins는 구간 수", "code": "plt.hist([1, 2, 2, 3, 3, 3], bins=3)", "tip": null, "df": false, "out": null}, {"n": "plt.pie(값, labels=)", "d": "비율 → 원", "code": "plt.pie([30, 70], labels=['A', 'B'], autopct='%1.1f%%')", "tip": null, "df": false, "out": null}, {"n": "plt.boxplot(x)", "d": "분포 요약과 이상치 → 상자", "code": "plt.boxplot([1, 2, 3, 4, 20])", "tip": null, "df": false, "out": null}], "note": null, "ex": ["순서: `import matplotlib.pyplot as plt` → 그래프 함수 → 꾸미기 → `plt.show()`", "보여줄 것으로 고른다: **변화** plot, **크기 비교** bar, **관계** scatter, **분포** hist, **비율** pie, **분포 요약·이상치** boxplot", "`hist`의 `bins`는 구간 개수. 너무 적으면 모양이 뭉개지고, 너무 많으면 들쭉날쭉하다"]}, {"n": "꾸미기", "qs": [64, 67], "ch": [{"n": "title / xlabel / ylabel", "d": "제목, 축 이름(단위까지)", "code": "plt.title('서울 기온'); plt.xlabel('연도'); plt.ylabel('기온(℃)')", "tip": null, "df": false, "out": null}, {"n": "plt.legend()", "d": "범례. plot에 label= 이 있어야 나옴", "code": null, "tip": null, "df": false}, {"n": "plt.figure(figsize=(가로, 세로))", "d": "크기. 그리기 전에", "code": null, "tip": null, "df": false}, {"n": "plt.xticks(rotation=45)", "d": "눈금 글자 회전", "code": null, "tip": null, "df": false}, {"n": "plt.xlim / plt.ylim", "d": "축 범위", "code": null, "tip": null, "df": false}, {"n": "plt.subplots(1, 2)", "d": "여러 칸. 칸 제목은 ax.set_title", "code": "fig, ax = plt.subplots(1, 2)", "tip": null, "df": false, "out": null}, {"n": "import koreanize_matplotlib", "d": "한글 깨짐 방지", "code": null, "tip": null, "df": false}], "note": null, "ex": ["`title`, `xlabel`, `ylabel`: 제목과 축 이름. 축 이름에 **단위**", "`legend()`는 `label=`을 준 그래프만 표시한다", "`plt.figure(figsize=(가로, 세로))`는 **그리기 전에**. 단위는 인치", "`fig, ax = plt.subplots(행, 열)`: 여러 칸. 칸마다 `ax[i].plot`, `ax[i].set_title`처럼 `set_`을 붙인다", "한글 깨짐 방지: `import koreanize_matplotlib`"]}, {"n": "저장·자주 틀림", "qs": [65, 66], "ch": [{"n": "plt.savefig('a.png')", "d": "저장. show보다 먼저", "code": null, "tip": "show 다음이면 빈 그림", "df": false}, {"n": "x, y 개수 다름", "d": "ValueError", "code": null, "tip": null, "df": false}, {"n": "linestyle / marker", "d": "'--' 점선, ':' 점점선 / 'o' 원, 's' 네모, '^' 세모", "code": null, "tip": null, "df": false}], "note": null, "ex": ["`plt.savefig()`는 `plt.show()`보다 **먼저**. show 다음에 저장하면 빈 그림", "`plot(x, y)`에서 x와 y의 개수가 다르면 ValueError", "서식: `linestyle`('-', '--', ':'), `marker`('o', 's', '^'), `color`, `alpha`(투명도 0~1)"]}], "note": "그래프 그리기. 상황에 맞는 그래프 고르기가 핵심"}, {"n": "Seaborn", "ch": [{"n": "그래프 고르기", "qs": [68, 69, 70], "ch": [{"n": "sns.함수(data=df, x=, y=, hue=)", "d": "기본 형태. hue는 색으로 나눌 열", "code": null, "tip": null, "df": false}, {"n": "barplot", "d": "같은 x의 y를 자동 평균. 검은 선은 95% 신뢰구간", "code": null, "tip": null, "df": false}, {"n": "countplot", "d": "y 없이 개수만", "code": null, "tip": null, "df": false}, {"n": "boxplot / violinplot", "d": "분포 요약 / + 분포 모양", "code": null, "tip": null, "df": false}, {"n": "histplot(kde=True)", "d": "막대 + 부드러운 곡선", "code": null, "tip": null, "df": false}, {"n": "scatterplot / jointplot", "d": "관계 / 관계 + 각 분포", "code": null, "tip": null, "df": false}, {"n": "swarmplot", "d": "점을 겹치지 않게. 많으면 느림", "code": null, "tip": null, "df": false}], "note": null, "ex": ["`import seaborn as sns`. 기본 형태: `sns.함수(data=df, x='열', y='열', hue='열')`", "`hue`는 그 열의 값에 따라 색을 나눈다", "`barplot`은 같은 x의 y **평균**을 막대로, 검은 선은 95% 신뢰구간. `countplot`은 행 **개수**", "분포: `histplot`, `kdeplot`, `boxplot`, `violinplot`. 관계: `scatterplot`, `regplot`, `jointplot`. 상관표: `heatmap`", "제목·축 이름은 plt 함수로 단다"]}, {"n": "상자그림 읽기", "qs": [72], "ch": [{"n": "Q1, 중앙값, Q3", "d": "25%, 50%, 75% 위치 값", "code": "x = np.array([1, 2, 3, 4, 5, 6, 7, 30])\nprint(np.percentile(x, [25, 50, 75]))", "tip": null, "df": false, "out": "[2.75 4.5  6.25]"}, {"n": "IQR = Q3 − Q1", "d": "가운데 50%의 폭", "code": null, "tip": null, "df": false}, {"n": "이상치", "d": "Q1 − 1.5×IQR 미만, Q3 + 1.5×IQR 초과", "code": "x = np.array([1, 2, 3, 4, 5, 6, 7, 30])\nq1, q3 = np.percentile(x, [25, 75]); i = q3 - q1\nprint(q3 + 1.5 * i, x[x > q3 + 1.5 * i])", "tip": null, "df": false, "out": "11.5 [30]"}, {"n": "평균 ≠ 중앙값", "d": "한쪽으로 치우친 분포", "code": null, "tip": "평균이 크면 큰 값 쪽으로 꼬리", "df": false}], "note": null, "ex": ["상자는 Q1부터 Q3까지(가운데 50%), 상자 안의 선은 **중앙값**", "**IQR = Q3 − Q1**", "**이상치**: Q1 − 1.5 × IQR보다 작거나 Q3 + 1.5 × IQR보다 큰 값. 점으로 따로 그린다", "수염은 이상치가 아닌 값 중 가장 작은 값과 가장 큰 값까지", "평균은 기본으로 표시되지 않는다. 평균이 중앙값보다 크면 큰 값 쪽으로 치우친 분포"]}, {"n": "상관", "qs": [71, 73], "ch": [{"n": "df.corr(numeric_only=True)", "d": "숫자 열끼리 상관계수", "code": "d = pd.DataFrame({'x': [1, 2, 3, 4], 'y': [2, 4, 5, 8], 'n': list('abcd')})\nprint(d.corr(numeric_only=True).round(2))", "tip": "글자 열이 있으면 ValueError", "df": false, "out": "      x     y\nx  1.00  0.98\ny  0.98  1.00"}, {"n": "sns.heatmap(표, annot=True)", "d": "상관표를 색으로", "code": null, "tip": null, "df": false}, {"n": "r 해석", "d": "1 가까이: 함께 커짐 / 0: 관계 거의 없음 / −1: 반대로", "code": null, "tip": "상관이 있어도 원인이라는 뜻은 아님", "df": false}], "note": null, "ex": ["상관계수 r: 두 수치 변수가 **직선 관계**에 가까운 정도. −1 ≤ r ≤ 1", "양수면 함께 증가, 음수면 반대로 움직임, 0 근처면 직선 관계가 거의 없음", "**상관은 인과가 아니다**", "`df.corr(numeric_only=True)`로 숫자 열끼리 계산하고 `sns.heatmap(…, annot=True)`로 표시"]}], "note": "범주별 비교와 분포. 함수 고르기가 핵심"}, {"n": "EDA·정직한 시각화", "ch": [{"n": "EDA 순서", "qs": [80], "ch": [{"n": "① 불러오기 확인", "d": "shape, head, info", "code": null, "tip": null, "df": false}, {"n": "② 정제", "d": "결측·이상한 값 처리", "code": null, "tip": null, "df": false}, {"n": "③ 단일 변수", "d": "describe, hist", "code": null, "tip": null, "df": false}, {"n": "④ 두 변수 관계", "d": "corr, scatter, heatmap", "code": null, "tip": null, "df": false}, {"n": "⑤ 시간·그룹", "d": "groupby, barplot, boxplot", "code": null, "tip": null, "df": false}, {"n": "⑥ 시각화 → ⑦ 정리", "d": "본 것 / 판단 / 한계", "code": null, "tip": null, "df": false}], "note": null, "ex": ["EDA(탐색적 데이터 분석): 결론을 내기 전에 데이터를 살펴보는 과정", "순서: 불러오기 확인 → 정제 → 단일 변수 → 두 변수 관계 → 시간·그룹 → 시각화 → 정리", "정리에서는 **본 것(사실)**, **판단(해석)**, **한계**를 나눠 쓴다"]}, {"n": "기상청 CSV 정리", "qs": [76, 77, 78, 79], "ch": [{"n": "encoding='cp949'", "d": "한글 깨짐 방지", "code": null, "tip": null, "df": false}, {"n": "str.replace('\\t', '', regex=False)", "d": "날짜 앞 탭 제거", "code": "s = pd.Series(['\\t1907-10-01'])\nprint(s.str.replace('\\t', '', regex=False).tolist())", "tip": null, "df": false, "out": "['1907-10-01']"}, {"n": "bfill()", "d": "결측을 바로 뒤 값으로 채움", "code": null, "tip": "오래 연속된 결측이면 같은 값이 길게 복사됨", "df": false}, {"n": "str.split('-', expand=True)", "d": "연·월·일을 세 열로", "code": "s = pd.Series(['1907-10-01'])\nprint(s.str.split('-', expand=True).values.tolist())", "tip": null, "df": false, "out": "[['1907', '10', '01']]"}, {"n": "비교는 글자로", "d": "df['년'] >= '2000'", "code": null, "tip": "split 결과는 글자", "df": false}], "note": null, "ex": ["수업 데이터: 서울 일별 기온 CSV", "순서: `encoding='cp949'`로 읽기 → 날짜 앞 탭 제거 → 결측 채우기(`bfill`) → 날짜를 연·월·일 열로 나누기 → 필요 없는 열 삭제", "`split` 결과는 글자라서 비교도 글자로: `df['년'] >= '2000'`. 숫자로 쓰려면 `astype(int)`", "`bfill`은 결측이 길게 이어지면 같은 값이 반복되어 분포가 달라질 수 있다"]}, {"n": "오해를 만드는 방법", "qs": [74, 75], "ch": [{"n": "축 자르기", "d": "작은 차이가 크게 보임 → 막대는 0부터", "code": "a, b, base = 14.9, 13.0, 12\nprint(round(a / b, 2), round((a - base) / (b - base), 2))", "tip": null, "df": false, "out": "1.15 2.9"}, {"n": "개수 숨기기", "d": "일부 기간 평균이 전체처럼 보임", "code": null, "tip": "1907년은 10~12월만 있음", "df": false}, {"n": "이중 y축", "d": "관계없는 두 값이 닮아 보임", "code": null, "tip": null, "df": false}, {"n": "색 남용", "d": "뜻 없는 색 → 꼭 필요한 색만", "code": null, "tip": null, "df": false}], "note": null, "ex": ["**축 자르기**: 막대 y축이 0에서 시작하지 않으면 길이의 비가 값의 비와 달라진다. 보이는 비 = (A − b) ÷ (B − b), b는 축 시작값", "**개수 숨기기**: 몇 개로 낸 평균인지 밝히지 않으면 일부 기간의 값이 전체처럼 보인다", "**이중 y축**: 두 축의 눈금을 조절하면 관계없는 두 값도 비슷하게 움직이는 것처럼 보인다", "**색 남용**: 뜻 없는 색은 없는 차이를 있는 것처럼 보이게 한다"]}, {"n": "정직한 그래프 점검", "qs": [81], "ch": [{"n": "제목은 사실", "d": "결론이 아닌 보이는 것", "code": null, "tip": null, "df": false}, {"n": "막대는 0부터", "d": "길이 = 값", "code": null, "tip": null, "df": false}, {"n": "단위", "d": "축 이름에 단위", "code": null, "tip": null, "df": false}, {"n": "몇 개로 낸 값인지", "d": "계산값은 '예상값'", "code": null, "tip": null, "df": false}], "note": null, "ex": ["제목은 보이는 **사실**로", "막대는 **0부터**", "축 이름에 **단위**", "몇 개로 낸 값인지 적고, 계산값이면 예상값이라고 밝힌다", "색은 뜻이 있을 때만"]}], "note": "그래프를 해석하고 속지 않기. 수행평가와 연결"}];
+const BANK = [{"t": "파이썬", "code": "x = [10, 20, 30, 40, 50]\nprint(x[1:4])", "why": "끝 번호 4는 포함하지 않음. 번호 1, 2, 3", "ch": ["[30, 40]", "[20, 30, 40, 50]", "[20, 30, 40]", "[10, 20, 30, 40]"], "a": 2}, {"t": "파이썬", "code": "x = [10, 20, 30, 40, 50]\nprint(x[-2], x[::-1][0])", "why": "-2는 뒤에서 두 번째. [::-1]은 거꾸로라서 첫 값이 50", "ch": ["30 10", "40 10", "50 50", "40 50"], "a": 3}, {"t": "파이썬", "code": "x = [10, 20, 30, 40, 50]\nprint(x[::2])", "why": "[시작:끝:간격]. 처음부터 2칸씩", "ch": ["[20, 40]", "[10, 30, 50]", "[30, 40, 50]", "[10, 20]"], "a": 1}, {"t": "파이썬", "code": "print(17 // 5, 17 % 5)", "why": "// 는 몫, % 는 나머지. 17 = 5×3 + 2", "ch": ["3 3", "3.4 2", "3 2", "2 3"], "a": 2}, {"t": "파이썬", "code": "print(7 / 2, 7 // 2)", "why": "/ 는 항상 실수. // 는 몫(정수)", "ch": ["3.5 1", "3.5 3", "3 3", "3.5 4"], "a": 1}, {"t": "파이썬", "code": "print(2 ** 3 ** 2)", "why": "** 는 오른쪽부터 계산. 3**2=9, 2**9=512", "ch": ["12", "16", "512", "64"], "a": 2}, {"t": "파이썬", "code": "print(round(2.5), round(3.5))", "why": "파이썬 round는 .5일 때 짝수 쪽으로. 2.5→2, 3.5→4", "ch": ["3 4", "3 3", "2 3", "2 4"], "a": 3}, {"t": "파이썬", "code": "print(type('3.14'), type(3.14))", "why": "따옴표가 있으면 글자(str)", "ch": ["<class 'int'> <class 'float'>", "<class 'str'> <class 'float'>", "<class 'str'> <class 'str'>", "<class 'float'> <class 'float'>"], "a": 1}, {"t": "파이썬", "code": "print('3' + '4', 3 + 4)", "why": "글자 + 글자는 이어 붙이기. '34'는 print하면 따옴표 없이 34", "ch": ["7 7", "33 7", "34 7", "34 34"], "a": 2}, {"t": "파이썬", "code": "print(int(3.9), int('12') + 1)", "why": "int(3.9)는 반올림이 아니라 소수점 버림", "ch": ["4 13", "3 121", "3 13"], "a": 2}, {"t": "파이썬", "code": "print(list(range(2, 10, 3)))", "why": "2부터 3씩, 10은 포함 안 함", "ch": ["[3, 6, 9]", "[2, 5, 8]", "[2, 4, 6, 8]", "[2, 5, 8, 11]"], "a": 1}, {"t": "파이썬", "code": "print(list(range(5, 0, -2)))", "why": "간격이 음수면 거꾸로. 0은 포함 안 함", "ch": ["[4, 2]", "[5, 3, 1]", "[0, 2, 4]"], "a": 1}, {"t": "파이썬", "code": "print([i * i for i in range(4)])", "why": "range(4)는 0,1,2,3", "ch": ["[1, 4, 9, 16]", "[0, 1, 4, 9]", "[0, 1, 4, 9, 16]", "[0, 2, 4, 6]"], "a": 1}, {"t": "파이썬", "code": "print([i for i in range(10) if i % 4 == 1])", "why": "4로 나눈 나머지가 1인 수", "ch": ["[0, 4, 8]", "[4, 5, 6, 7]", "[1, 5, 9]"], "a": 2}, {"t": "파이썬", "code": "d = {'국어': 90, '수학': 80}\nprint(d.get('과학', 0), d['수학'])", "why": "get은 키가 없으면 기본값. d['과학']이었다면 KeyError", "ch": ["90 80", "KeyError: '과학'", "0 80", "None 80"], "a": 2}, {"t": "파이썬", "code": "d = {'국어': 90, '수학': 80}\nprint(d['과학'])", "why": "없는 키를 [ ]로 읽으면 KeyError", "ch": ["0", "IndexError: list index out of range", "None", "KeyError: '과학'"], "a": 3}, {"t": "파이썬", "code": "s = '1907-10-01'\nprint(s.split('-'))", "why": "split은 나눈 조각을 리스트로. 조각은 여전히 글자", "ch": ["['1907', '10', '01']", "1907", "19071001", "[1907, 10, 1]"], "a": 0}, {"t": "파이썬", "code": "s = '\\t2024-01-05'\nprint(s.strip().replace('-', '/'))", "why": "strip은 앞뒤 공백·탭 제거", "ch": ["2024/01/05", "20240105", "\t2024/01/05", "2024-01-05"], "a": 0}, {"t": "파이썬", "code": "print('-'.join(['a', 'b', 'c']), len('a b'))", "why": "join은 사이에만 끼움. 공백도 글자 1개", "ch": ["a-b-c- 3", "a-b-c 3", "abc 3", "a-b-c 2"], "a": 1}, {"t": "파이썬", "code": "import math\nprint(round(math.sin(math.radians(30)), 2))", "why": "sin은 라디안을 받음. radians로 바꾼 뒤 계산", "ch": ["30", "0.5", "0.87", "-0.99"], "a": 1}, {"t": "파이썬", "code": "print(3 > 1 and 2 > 5, not 3 > 1, 'th' in 'python')", "why": "and는 둘 다 참이어야 참. in은 포함 여부", "ch": ["False False False", "True False True", "False True True", "False False True"], "a": 3}, {"t": "NumPy", "code": "a = np.array([[1, 2, 3], [4, 5, 6]])\nprint(a.shape, a.ndim, a.size)", "why": "shape=(행, 열), ndim=차원 수, size=전체 원소 수. 속성이라 괄호 없음", "ch": ["(2, 3) 2 6", "(2, 3) 3 6", "(3, 2) 2 6", "(2, 3) 2 2"], "a": 0}, {"t": "NumPy", "code": "print(np.array([1, 2.5, 3]))", "why": "배열은 한 종류만. 정수가 실수로 바뀜", "ch": ["[1 2 3]", "[1.  2.5 3. ]", "[1 2.5 3]", "[1, 2.5, 3]"], "a": 1}, {"t": "NumPy", "code": "print(np.array([1, '2', 3]))", "why": "숫자와 글자가 섞이면 전부 글자로", "ch": ["TypeError: unsupported operand type(s)", "[1 2 3]", "[1, '2', 3]", "['1' '2' '3']"], "a": 3}, {"t": "NumPy", "code": "print(np.arange(1, 10, 3))", "why": "arange는 끝 미포함, 간격 지정", "ch": ["[ 1.   5.5 10. ]", "[1 4 7]", "[1 3 5 7 9]", "[ 1  4  7 10]"], "a": 1}, {"t": "NumPy", "code": "print(np.linspace(0, 1, 5))", "why": "linspace(시작, 끝, 개수). 끝 포함, 5개로 균등 분할", "ch": ["[0.  0.2 0.4 0.6 0.8 1. ]", "[0.   0.25 0.5  0.75 1.  ]", "[0.  0.2 0.4 0.6 0.8]", "[0.   1.25 2.5  3.75 5.  ]"], "a": 1}, {"t": "NumPy", "code": "b = np.arange(6)\nprint(b.reshape(2, -1))", "why": "-1은 '알아서 맞춤'. 6개를 2행으로 → 3열", "ch": ["[[0 1]\n [2 3]\n [4 5]]", "[[0 1 2]\n [3 4 5]]", "[[1 2 3]\n [4 5 6]]"], "a": 1}, {"t": "NumPy", "code": "b = np.arange(10)\nprint(b.reshape(3, -1))", "why": "10은 3으로 나누어떨어지지 않아 ValueError", "ch": ["ValueError: cannot reshape array of size 10 into shape (3,newaxis)", "[[0 1 2 3]\n [4 5 6 7]\n [8 9]]", "[[0 1 2 3 4]\n [5 6 7 8 9]]", "[[0 1 2]\n [3 4 5]\n [6 7 8]]"], "a": 0}, {"t": "NumPy", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[1, 2])", "why": "a[행, 열]. 1행(두 번째 줄) 2열(세 번째 칸)", "ch": ["6", "9", "1", "7"], "a": 0}, {"t": "NumPy", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[:, 1])", "why": ": 는 전체. 모든 행의 1열 → 1차원 배열", "ch": ["[4 5 6 7]", "[[1]\n [5]\n [9]]", "[1 5 9]"], "a": 2}, {"t": "NumPy", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[1:, 2:])", "why": "1행부터 끝까지, 2열부터 끝까지", "ch": ["[[ 7]\n [11]]", "[[ 6  7]\n [10 11]]", "[[0 1]]", "[[ 9 10 11]]"], "a": 1}, {"t": "NumPy", "code": "a = np.arange(12).reshape(3, 4)\nprint(a[::2, -1])", "why": "행 0, 2 / 마지막 열", "ch": ["[7]", "[0 8]", "[ 8 10]", "[ 3 11]"], "a": 3}, {"t": "NumPy", "code": "a = np.arange(1, 7).reshape(2, 3)\nprint(a.sum(axis=0))", "why": "axis=0은 위아래로 더함 → 열마다 하나", "ch": ["[5 7 9]", "21", "[ 6 15]", "[4 5 6]"], "a": 0}, {"t": "NumPy", "code": "a = np.arange(1, 7).reshape(2, 3)\nprint(a.mean(axis=1))", "why": "axis=1은 좌우로 → 행마다 하나", "ch": ["3.5", "[2.5 3.5 4.5]", "[2. 5.]", "[ 6 15]"], "a": 2}, {"t": "NumPy", "code": "a = np.array([[1, 2], [3, 4]])\nprint(a * a)", "why": "* 는 같은 자리끼리 곱. 행렬곱은 @ 또는 dot", "ch": ["[[2 4]\n [6 8]]", "[[ 1  4]\n [ 9 16]]", "[[ 7 10]\n [15 22]]"], "a": 1}, {"t": "NumPy", "code": "a = np.array([[1, 2], [3, 4]])\nprint(a @ a)", "why": "행렬곱: 1×1+2×3=7, 1×2+2×4=10, ...", "ch": ["[[ 1  4]\n [ 9 16]]", "[[ 7 10]\n [15 22]]", "[[ 5 11]\n [11 25]]"], "a": 1}, {"t": "NumPy", "code": "print(np.array([[0], [10]]) + np.array([1, 2, 3]))", "why": "(2,1)과 (3,)이 늘어나서 (2,3). 브로드캐스팅", "ch": ["[ 1 12]", "[[ 1  2  3]]", "[[ 1  2  3]\n [11 12 13]]", "[2 4 6]"], "a": 2}, {"t": "NumPy", "code": "print(np.array([1, 2, 3]) + np.array([1, 2]))", "why": "길이가 다르고 어느 쪽도 1이 아니면 ValueError", "ch": ["[2 4]", "ValueError: operands could not be broadcast together with shapes (3,) (2,) ", "[2 4 3]"], "a": 1}, {"t": "NumPy", "code": "x = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nprint(x.mean(), np.median(x), x.std())", "why": "평균 5, 중앙값은 가운데 두 값(4, 5)의 평균, NumPy std는 ddof=0", "ch": ["5.0 4.5 2.0", "5.0 4.0 2.0", "4.5 5.0 4.0", "5.0 4.5 2.138"], "a": 0}, {"t": "NumPy", "code": "x = np.array([3, 9, 2, 9])\nprint(x.argmax(), x.max())", "why": "argmax는 최댓값의 위치. 같은 값이 여럿이면 첫 위치", "ch": ["3 9", "9 1", "1 9", "2 9"], "a": 2}, {"t": "NumPy", "code": "t = np.array([10, 20, 30, 40])\nprint(t[(t > 15) & (t < 35)])", "why": "조건 두 개는 & 와 괄호. 참인 값만 남음", "ch": ["[20 30]", "[False  True  True False]", "[10 20 30 40]", "[20 30 40]"], "a": 0}, {"t": "NumPy", "code": "t = np.array([10, 20, 30, 40])\nprint(t > 25 and t < 35)", "why": "배열에 and를 쓰면 ValueError. & 를 써야 함", "ch": ["ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()", "[30]", "False", "[False False  True False]"], "a": 0}, {"t": "NumPy", "code": "t = np.array([1, 5, 2, 7])\nprint(np.where(t > 4, 'H', 'L'))", "why": "where(조건, 참일 때, 거짓일 때)", "ch": ["['L' 'H' 'L' 'H']", "['H' 'L' 'H' 'L']", "(array([1, 3]),)", "[np.str_('L'), np.str_('H'), np.str_('L'), np.str_('H')]"], "a": 0}, {"t": "NumPy", "code": "print(np.mean(np.array([1, np.nan, 3])), np.nanmean(np.array([1, np.nan, 3])))", "why": "nan이 섞이면 결과도 nan. nanmean은 nan을 빼고 계산", "ch": ["2.0 nan", "nan 1.3333333333333333", "nan 2.0", "2.0 2.0"], "a": 2}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.shape)", "why": "(행 수, 열 수). index는 열로 안 셈", "ch": ["12", "(4, 2)", "(4, 3)", "(3, 4)"], "a": 2}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.loc[1:2, '이름'].tolist())", "why": "loc은 이름표 기준, 끝 포함 → 1, 2", "ch": ["['지아', '현우', '서연']", "['민수', '지아', '현우']", "['지아', '현우']", "['지아']"], "a": 2}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.iloc[1:2, 0].tolist())", "why": "iloc은 위치 기준, 끝 미포함 → 1만", "ch": ["['지아', '현우']", "['지아']", "['민수', '지아']"], "a": 1}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df['점수'].mean(), df['점수'].count())", "why": "결측(NaN)은 평균·개수에서 빠짐", "ch": ["80.0 3", "81.66666666666667 3", "61.25 4", "81.66666666666667 4"], "a": 1}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df['점수'].isnull().sum())", "why": "isnull은 True/False. sum하면 True 개수", "ch": ["1", "[False, False, False, True]", "0", "3"], "a": 0}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df[(df['반'] == 1) & (df['점수'] >= 75)]['이름'].tolist())", "why": "& 는 둘 다. 1반이면서 75점 이상", "ch": ["['민수', '지아', '현우']", "['민수', '지아']", "['민수']", "['민수', '현우']"], "a": 2}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.groupby('반')['점수'].mean())", "why": "2반은 95와 NaN → NaN 빼고 95", "ch": ["반\n1    75.0\n2    95.0\nName: 점수, dtype: float64", "반\n1    150.0\n2     95.0\nName: 점수, dtype: float64", "반\n1    2\n2    1\nName: 점수, dtype: int64", "반\n1    80.0\n2    95.0\nName: 점수, dtype: float64"], "a": 0}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df['점수'].fillna(0).tolist())", "why": "fillna(값)은 빈 칸을 그 값으로. 정수 열도 NaN 때문에 실수", "ch": ["[80.0, 95.0, 70.0, 0.0]", "[80.0, 95.0, 70.0]", "[80.0, 95.0, 70.0, 81.7]", "[80.0, 95.0, 70.0, 70.0]"], "a": 0}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.dropna().shape)", "why": "결측이 있는 행 하나가 빠짐", "ch": ["(3, 2)", "(4, 2)", "(4, 3)", "(3, 3)"], "a": 3}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\ndf.drop('반', axis=1)\nprint(df.columns.tolist())", "why": "drop은 원본을 안 바꿈. df = df.drop(...) 으로 다시 넣어야 함", "ch": ["['이름', '점수']", "['이름', '점수', '반']", "['반', '점수']", "['이름', '반', '점수']"], "a": 3}, {"t": "Pandas", "code": "df = pd.DataFrame({'이름': ['민수', '지아', '현우', '서연'],\n                   '반': [1, 2, 1, 2],\n                   '점수': [80, 95, 70, None]})\nprint(df.sort_values('점수', ascending=False)['이름'].tolist())", "why": "내림차순. NaN은 맨 뒤", "ch": ["['서연', '지아', '민수', '현우']", "['지아', '민수', '현우', '서연']", "['현우', '지아', '서연', '민수']", "['현우', '민수', '지아', '서연']"], "a": 1}, {"t": "Pandas", "code": "s = pd.Series(['male', 'female', 'kid'])\nprint(s.map({'male': 0, 'female': 1}).tolist())", "why": "map은 표에 없는 값을 NaN으로. replace는 그대로 둠", "ch": ["[0, 1, 0]", "[0, 1]", "[0, 1, 'kid']", "[0.0, 1.0, nan]"], "a": 3}, {"t": "Pandas", "code": "s = pd.Series(['12', '3.5', '-'])\nprint(pd.to_numeric(s, errors='coerce').tolist())", "why": "숫자로 못 바꾸는 값은 NaN (coerce)", "ch": ["['12', '3.5', '-']", "[12.0, 3.5, 0.0]", "[12.0, 3.5]", "[12.0, 3.5, nan]"], "a": 3}, {"t": "Pandas", "code": "s = pd.Series([1, None, None, 4])\nprint(s.ffill().tolist(), s.bfill().tolist())", "why": "ffill은 앞 값으로, bfill은 뒤 값으로", "ch": ["[1.0, 0.0, 0.0, 4.0] [1.0, 4.0, 4.0, 4.0]", "[1.0, 2.0, 3.0, 4.0] [1.0, 4.0, 4.0, 4.0]", "[1.0, 4.0, 4.0, 4.0] [1.0, 1.0, 1.0, 4.0]", "[1.0, 1.0, 1.0, 4.0] [1.0, 4.0, 4.0, 4.0]"], "a": 3}, {"t": "Pandas", "code": "s1 = pd.Series([1, 2], index=['a', 'b'])\ns2 = pd.Series([10, 20], index=['b', 'c'])\nprint((s1 + s2).tolist())", "why": "이름표끼리 짝. a와 c는 짝이 없어 NaN", "ch": ["[1.0, 12.0, 20.0]", "[11, 22]", "[12.0]", "[nan, 12.0, nan]"], "a": 3}, {"t": "Pandas", "code": "print([str(v) for v in pd.cut([0, 5, 15], bins=[0, 10, 20])])", "why": "구간은 (왼쪽 제외, 오른쪽 포함]. 0은 어디에도 안 들어가 nan", "ch": ["['nan', '(0.0, 10.0]', '(10.0, 20.0]']", "['[0, 10)', '[0, 10)', '[10, 20)']", "['(0, 10]', '(0, 10]', '(10, 20]']", "['(-0.001, 10.0]', '(-0.001, 10.0]', '(10.0, 20.0]']"], "a": 0}, {"t": "그래프", "ask": "시간에 따른 기온 변화를 보여 줄 함수는?", "why": "변화(시간 순서) → 선 그래프", "ch": ["plt.plot", "plt.bar", "plt.hist", "plt.pie"], "a": 0}, {"t": "그래프", "ask": "학생 키 100명의 분포(어디에 몰려 있나)를 볼 함수는?", "why": "분포 → 히스토그램, bins는 구간 개수", "ch": ["plt.plot", "plt.pie", "plt.hist", "plt.scatter"], "a": 2}, {"t": "그래프", "ask": "공부 시간과 점수의 관계를 볼 함수는?", "why": "두 수치의 관계 → 산점도", "ch": ["plt.scatter", "plt.pie", "plt.bar", "plt.boxplot"], "a": 0}, {"t": "그래프", "ask": "전체 중 각 부분의 비율을 볼 함수는?", "why": "비율 → 원그래프", "ch": ["plt.plot", "plt.pie", "plt.hist", "plt.scatter"], "a": 1}, {"t": "그래프", "ask": "plt.legend()를 썼는데 범례가 비어 있다. 빠진 것은?", "why": "label을 준 선만 범례에 나옴", "ch": ["plt.title()", "figsize=", "plot에 label=", "plt.show()"], "a": 2}, {"t": "그래프", "ask": "plt.show() 다음에 plt.savefig()를 하면?", "why": "show가 그림을 비움. savefig를 먼저", "ch": ["두 번 저장", "빈 그림이 저장됨", "정상 저장", "오류 발생"], "a": 1}, {"t": "그래프", "ask": "plt.plot(x, y)에서 x와 y 개수가 다르면?", "why": "x와 y 길이가 같아야 함", "ch": ["빈 그래프", "짧은 쪽에 맞춰 그림", "KeyError", "ValueError"], "a": 3}, {"t": "그래프", "ask": "그래프 크기 지정은 언제?", "why": "figure를 먼저 만들고 그 위에 그림", "ch": ["plt.savefig() 안에서", "그리기 전에 plt.figure(figsize=)", "plt.show() 안에서", "그린 뒤 plt.figure()"], "a": 1}, {"t": "그래프", "ask": "Seaborn에서 반(범주)별 점수 분포 모양까지 보려면?", "why": "바이올린 = 상자그림 + 분포 모양", "ch": ["lineplot", "violinplot", "heatmap", "countplot"], "a": 1}, {"t": "그래프", "ask": "Seaborn countplot이 세는 것은?", "why": "y 없이 개수만 셈", "ch": ["범주별 행 개수", "y값 합계", "결측 개수", "y값 평균"], "a": 0}, {"t": "그래프", "ask": "sns.barplot의 막대 높이 기본값은?", "why": "같은 x의 값들을 자동으로 평균. 검은 선은 신뢰구간", "ch": ["y의 개수", "y의 평균", "y의 최댓값", "y의 합계"], "a": 1}, {"t": "그래프", "ask": "df.corr()에 글자 열이 있을 때 쓰는 인자는?", "why": "글자 열이 있으면 ValueError", "ch": ["axis=1", "numeric_only=True", "errors='coerce'", "dropna=True"], "a": 1}, {"t": "그래프", "ask": "Q1 = 20, Q3 = 30일 때 위쪽 이상치 기준은?", "why": "IQR=10, Q3 + 1.5×10 = 45", "ch": ["40보다 큰 값", "60보다 큰 값", "45보다 큰 값", "30보다 큰 값"], "a": 2}, {"t": "그래프", "ask": "상관계수 r = -0.9가 뜻하는 것은?", "why": "-1에 가까우면 강한 음의 관계. 원인은 아님", "ch": ["한쪽이 다른 쪽의 원인", "둘 다 커짐", "한쪽이 커지면 다른 쪽이 작아짐(강함)", "관계가 거의 없음"], "a": 2}, {"t": "EDA", "ask": "막대그래프 y축을 10부터 시작했다. 값 12와 11의 막대 길이 비는?", "why": "(12−10)/(11−10) = 2. 실제는 1.09배", "ch": ["약 1.09배", "2배", "1배", "1.2배"], "a": 1}, {"t": "EDA", "ask": "평균이 중앙값보다 훨씬 크다. 분포는?", "why": "큰 값 몇 개가 평균을 끌어올림", "ch": ["모든 값이 같음", "왼쪽으로 꼬리가 긴 분포", "좌우 대칭", "오른쪽(큰 값)으로 꼬리가 긴 분포"], "a": 3}, {"t": "EDA", "ask": "기상청 CSV 날짜 앞에 탭이 붙어 있다. 지우는 코드는?", "why": "글자 열의 각 값에서 탭 제거", "ch": ["dropna()", "str.split('\\t')", "str.replace('\\t', '', regex=False)", "astype(int)"], "a": 2}, {"t": "EDA", "ask": "연-월-일을 세 열로 나누는 코드는?", "why": "expand=True여야 열로 펼쳐짐", "ch": ["str.split('-', expand=True)", "str.split('-')", "str.replace('-', '')", "pd.cut"], "a": 0}, {"t": "EDA", "ask": "fillna(method='bfill')을 pandas 2.x에서 쓰면?", "why": "method 인자는 사라질 예정이라 경고가 뜸. 결과는 bfill()과 같음", "ch": ["항상 오류로 멈춤", "결측이 0으로 채워짐", "경고(FutureWarning)가 뜸. bfill()로 바꿔 씀", "ffill과 같은 결과"], "a": 2}, {"t": "EDA", "ask": "결측 177개를 bfill로 채웠을 때 주의할 점은?", "why": "오래 연속된 결측에 특히 위험", "ch": ["평균이 0이 됨", "항상 정확", "행이 지워짐", "같은 값이 길게 복사되어 분포가 왜곡"], "a": 3}, {"t": "EDA", "ask": "EDA에서 가장 먼저 하는 것은?", "why": "불러오기 확인 → 정제 → 단일 변수 → 관계", "ch": ["상관계수 계산", "shape, head, info로 크기·자료형 확인", "이상치 삭제", "그래프 그리기"], "a": 1}, {"t": "EDA", "ask": "그래프에 '몇 개로 낸 평균인지' 적어야 하는 이유는?", "why": "예: 1907년은 10~12월만 있음", "ch": ["색을 줄이려고", "개수가 적은 구간은 평균이 불안정", "축을 0부터 하려고", "제목을 짧게 하려고"], "a": 1}, {"t": "EDA", "ask": "info()의 non-null 개수가 714, 전체 891행. 결측은?", "why": "결측 = 전체 − non-null", "ch": ["177개", "714개", "891개", "0개"], "a": 0}];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const plain = s => s.replace(/[`*]/g, '');
+const store = {get(k, d){try{const v = localStorage.getItem(k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}};
+let res = store.get('app4-res', {}), exRec = store.get('app4-exam', {});
+const saveRes = () => store.set('app4-res', res);
+const ALLQ = BANK.map((q, i) => i);
+const CHEV = '<svg class="chev" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 6 5.5-6 5.5"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>';
+const dots = qs => `<span class="dots">${qs.map(i => `<i class="${res[i] === 1 ? 'o' : res[i] === 0 ? 'n' : ''}"></i>`).join('')}</span>`;
+
+/* python highlight */
+const KW = new Set(['import','as','for','in','if','else','and','or','not','True','False','None','lambda','from','def','return']);
+function hl(src){ const re = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|(#[^\n]*)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g; let o = '', l = 0, m;
+  while ((m = re.exec(src))) { o += esc(src.slice(l, m.index)); l = re.lastIndex;
+    o += m[1] ? `<span class="tk-s">${esc(m[1])}</span>` : m[2] ? `<span class="tk-c">${esc(m[2])}</span>` : m[3] ? `<span class="tk-n">${m[3]}</span>` : KW.has(m[4]) ? `<span class="tk-k">${m[4]}</span>` : esc(m[4]); }
+  return o + esc(src.slice(l)); }
+const codeBlock = (c, copy = true) => `<div class="block"><div class="hd"><span>코드</span>${copy ? `<button class="cpy" data-copy="${esc(c)}">복사</button>` : ''}</div><pre>${hl(c)}</pre></div>`;
+
+/* exam sets */
+const PLAN = [['파이썬', 5], ['NumPy', 5], ['Pandas', 4], ['그래프', 3], ['EDA', 3]];
+const rng = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const shuffled = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pools = Object.fromEntries(PLAN.map(([t]) => [t, shuffled(ALLQ.filter(i => BANK[i].t === t), rng(97 + t.length))]));
+const SETS = [0, 1, 2].map(s => ({id: 's' + (s + 1), name: `모의고사 ${s + 1}회`, qs: PLAN.flatMap(([t, n]) => pools[t].slice(s * n, s * n + n))}));
+SETS.push({id: 'rand', name: '무작위 20문항', qs: null});
+const QT = UNITS.map(u => u.ch.map(t => t.qs));
+
+/* routing: #concept  #c-u-t  #c-u-t-l  #quiz  #q-u-t  #q-wrong  #exam  #e-k */
+const TAB = {c: 'concept', q: 'quiz', e: 'exam'};
+function parse(h){
+  h = h.replace(/^#/, '');
+  if (!h) return {tab: 'home', depth: 0, lv: 0};
+  if (h === 'concept' || h === 'quiz' || h === 'exam') return {tab: h, depth: 0, lv: 1};
+  const p = h.split('-'), k = p[0], n = p.slice(1).map(Number);
+  if (k === 'q' && p[1] === 'wrong') return {tab: 'quiz', depth: 1, lv: 2, wrong: true};
+  if (!TAB[k] || n.some(isNaN)) return {tab: 'home', depth: 0, lv: 0};
+  return {tab: TAB[k], depth: n.length, lv: n.length + 1, n};
+}
+let prevLv = 0, quiz = null;
+const go = h => { location.hash = h === '#' ? '' : h; };
+function setBar(backLabel, backHash, title){
+  $('#backslot').innerHTML = backHash ? `<button class="back" data-go="${backHash}">${BACK}${esc(backLabel)}</button>` : '';
+  $('#mid').textContent = title || '';
+}
+function route(){
+  const r = parse(location.hash), V = $('#view');
+  const dir = r.lv > prevLv ? 1 : r.lv < prevLv ? -1 : 0;
+  prevLv = r.lv;
+  let h = '';
+  try { h = ({home: pHome, concept: pConcept, quiz: pQuiz, exam: pExam})[r.tab](r); } catch (e) { h = pHome(); }
+  V.innerHTML = `<div class="page ${dir < 0 ? 'fromleft' : ''}">${h}</div>`;
+  if (dir !== 0 || r.depth === 0) scrollTo(0, 0);
+  after();
+}
+addEventListener('hashchange', route);
+
+/* home */
+function pHome(){
+  setBar('', '', '');
+  const row = (h, a, b) => `<button class="row" data-go="${h}"><span class="tx"><span class="t1">${a}</span><span class="t2">${b}</span></span>${CHEV}</button>`;
+  return `<h1 style="margin-top:22px">데이터 시각화</h1><p class="intro">무엇을 할지 고르세요.</p>
+    <div class="group home" style="margin-top:20px">${row('#concept', '개념', '단원별 설명, 함수 예시와 실제 출력')}${row('#quiz', '문제', '주제별로 한 문제씩 풀고 바로 확인')}${row('#exam', '모의고사', '시험처럼 다 풀고 제출해서 채점')}</div>`;
+}
+
+/* concept */
+function pConcept(r){
+  if (r.depth === 0) {
+    setBar('처음', '#', '개념');
+    return `<h1>개념</h1><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="find" type="search" placeholder="함수나 개념 찾기" autocomplete="off" value="${esc(findQ)}"></div><div id="list">${conceptList()}</div>`;
+  }
+  const [u, t, l] = r.n, U = UNITS[u], T = U.ch[t];
+  if (r.depth === 1) {
+    setBar('개념', '#concept', U.n);
+    return `<h1>${esc(U.n)}</h1><div class="group" style="margin-top:18px">${U.ch.map((T, t) => `<button class="row" data-go="#c-${u}-${t}"><span class="tx"><span class="t1">${esc(T.n)}</span><span class="t2 mono" style="font-size:12.5px">${esc(T.ch.map(L => L.n).join('  '))}</span></span>${CHEV}</button>`).join('')}</div>`;
+  }
+  if (r.depth === 2) {
+    setBar(U.n, `#c-${u}`, T.n);
+    const prev = U.ch[t - 1], next = U.ch[t + 1];
+    return `<div class="intro" style="margin-top:8px">${esc(U.n)}</div><h1>${esc(T.n)}</h1>
+      <div class="sh"><span>핵심</span></div><ol class="expl">${T.ex.map(s => `<li><span>${md(s)}</span></li>`).join('')}</ol>
+      <div class="sh"><span>함수·문법</span></div><div class="group">${T.ch.map((L, i) => `<button class="row" data-go="#c-${u}-${t}-${i}"><span class="tx"><span class="t1 mono">${esc(L.n)}</span><span class="t2">${esc(L.d)}</span></span>${CHEV}</button>`).join('')}</div>
+      <div class="pn"><button ${prev ? `data-go="#c-${u}-${t - 1}"` : 'disabled'}><small>이전</small><span>${esc(prev?.n)}</span></button><button ${next ? `data-go="#c-${u}-${t + 1}"` : 'disabled'}><small>다음</small><span>${esc(next?.n)}</span></button></div>`;
+  }
+  const L = T.ch[l]; setBar(T.n, `#c-${u}-${t}`, L.n);
+  const prev = T.ch[l - 1], next = T.ch[l + 1];
+  let h = `<h1 class="code">${esc(L.n)}</h1><p class="lead">${esc(L.d)}</p>`;
+  if (L.code) {
+    if (L.df) h += `<div class="sh"><span>df</span></div><div class="block"><table class="dft"><tr><th></th><th>이름</th><th>반</th><th>점수</th></tr><tr><th>0</th><td>민수</td><td>1</td><td>80.0</td></tr><tr><th>1</th><td>지아</td><td>2</td><td>95.0</td></tr><tr><th>2</th><td>현우</td><td>1</td><td>70.0</td></tr><tr><th>3</th><td>서연</td><td>2</td><td>NaN</td></tr></table></div>`;
+    h += `<div class="sh"><span>예시</span></div>${codeBlock(L.code)}<div class="block out" style="margin-top:8px"><div class="hd"><span>출력</span></div><pre>${L.out === null ? '(그래프가 그려지고 글자 출력은 없음)' : esc(L.out)}</pre></div>`;
+  }
+  if (L.tip) h += `<p class="note"><b>주의</b>${esc(L.tip)}</p>`;
+  h += `<div class="pn"><button ${prev ? `data-go="#c-${u}-${t}-${l - 1}"` : 'disabled'}><small>이전</small><span class="mono" style="font-size:13.5px">${esc(prev?.n)}</span></button><button ${next ? `data-go="#c-${u}-${t}-${l + 1}"` : 'disabled'}><small>다음</small><span class="mono" style="font-size:13.5px">${esc(next?.n)}</span></button></div>`;
+  return h;
+}
+let findQ = '';
+function conceptList(){
+  const q = findQ.trim().toLowerCase();
+  if (q) {
+    const hits = [];
+    UNITS.forEach((U, u) => U.ch.forEach((T, t) => {
+      if ((T.n + ' ' + T.ex.join(' ')).toLowerCase().includes(q)) hits.push(`<button class="row" data-go="#c-${u}-${t}"><span class="tx"><span class="t1">${esc(T.n)}</span><span class="t2">${esc(U.n)}</span></span>${CHEV}</button>`);
+      T.ch.forEach((L, l) => { if ((L.n + ' ' + L.d).toLowerCase().includes(q)) hits.push(`<button class="row" data-go="#c-${u}-${t}-${l}"><span class="tx"><span class="t1 mono">${esc(L.n)}</span><span class="t2">${esc(L.d)}</span></span>${CHEV}</button>`); });
+    }));
+    return hits.length ? `<div class="sh"><span>찾은 항목</span></div><div class="group">${hits.slice(0, 40).join('')}</div>` : `<p class="intro" style="margin:24px 4px">'${esc(findQ)}'에 맞는 항목이 없습니다.</p>`;
+  }
+  return `<div class="group" style="margin-top:18px">${UNITS.map((U, u) => `<button class="row" data-go="#c-${u}"><span class="tx"><span class="t1">${esc(U.n)}</span><span class="t2">${esc(U.ch.map(T => T.n).join(', '))}</span></span>${CHEV}</button>`).join('')}</div>`;
+}
+
+/* quiz */
+function pQuiz(r){
+  if (r.depth === 0) {
+    setBar('처음', '#', '문제'); quiz = null;
+    const wrong = ALLQ.filter(i => res[i] === 0).length;
+    return `<h1>문제</h1><p class="intro">주제를 골라 한 문제씩 풉니다.</p>
+      ${wrong ? `<div class="group" style="margin-top:18px"><button class="row" data-go="#q-wrong"><span class="tx"><span class="t1">틀린 문제 다시 풀기</span></span>${CHEV}</button></div>` : ''}` +
+      `<div class="sh"><span>단원</span></div><div class="group">${UNITS.map((U, u) => U.ch.some(T => T.qs.length) ? `<button class="row" data-go="#q-${u}"><span class="tx"><span class="t1">${esc(U.n)}</span><span class="t2">${esc(U.ch.filter(T => T.qs.length).map(T => T.n).join(', '))}</span></span>${CHEV}</button>` : '').join('')}</div>` +
+      `<button class="link" id="clr">기록 지우기</button>`;
+  }
+  if (r.depth === 1 && !r.wrong) {
+    const u = r.n[0], U = UNITS[u]; quiz = null;
+    setBar('문제', '#quiz', U.n);
+    return `<h1>${esc(U.n)}</h1><div class="group" style="margin-top:18px">${U.ch.map((T, t) => T.qs.length ? `<button class="row" data-go="#q-${u}-${t}"><span class="tx"><span class="t1">${esc(T.n)}</span></span>${dots(T.qs)}${CHEV}</button>` : '').join('')}</div>`;
+  }
+  let list, title, backH = '#quiz', backL = '문제';
+  if (r.wrong) { list = quiz && quiz.key === 'wrong' ? quiz.list : ALLQ.filter(i => res[i] === 0); title = '틀린 문제'; }
+  else { const [u, t] = r.n; list = UNITS[u].ch[t].qs; title = UNITS[u].ch[t].n; backH = `#q-${u}`; backL = UNITS[u].n; }
+  setBar(backL, backH, title);
+  const key = r.wrong ? 'wrong' : r.n.join('-');
+  if (!quiz || quiz.key !== key) {
+    const ans = {}; if (!r.wrong) list.forEach(i => { if (res[i] !== undefined) ans[i] = {ok: res[i] === 1, pick: res['p' + i]}; });
+    const first = list.findIndex(i => !ans[i]);
+    quiz = {key, r, list: list.slice(), ans, idx: first < 0 ? list.length : first, title};
+  }
+  if (!quiz.list.length) return `<h1>${esc(title)}</h1><p class="intro">틀린 문제가 없습니다.</p>`;
+  return `<h1>${esc(title)}</h1><div id="qz">${quizHTML()}</div>`;
+}
+function optHTML(i, st, examPick){ const q = BANK[i];
+  return `<div class="opts">${q.ch.map((c, k) => { let cls = ''; if (st) cls = k === q.a ? 'good' : k === st.pick ? 'bad' : ''; else if (examPick === k) cls = 'on';
+    return `<button class="opt ${q.code ? '' : 't'} ${cls}" data-k="${k}" ${st ? 'disabled' : ''}><span class="k">${k + 1}</span><pre>${esc(c)}</pre></button>`; }).join('')}</div>`; }
+const qBody = i => BANK[i].code ? `${codeBlock(BANK[i].code, false)}<div class="ask">print 결과는?</div>` : `<div class="ask">${esc(BANK[i].ask)}</div>`;
+function quizHTML(){
+  const Q = quiz, n = Q.list.length;
+  const bar = `<div class="qtop"><span class="dots">${Q.list.map((j, k) => `<i class="${Q.ans[j] ? (Q.ans[j].ok ? 'o' : 'n') : k === Q.idx ? 'c' : ''}"></i>`).join('')}</span><span>${Math.min(Q.idx + 1, n)} / ${n}</span></div>`;
+  if (Q.idx >= n) {
+    const o = Q.list.filter(i => Q.ans[i]?.ok).length, nx = nextTopic();
+    return bar + `<div class="score">${o}<small> / ${n}</small></div><p class="intro">${o === n ? '모두 맞혔습니다.' : '틀린 문제는 「틀린 문제 다시 풀기」에 모입니다.'}</p>
+      <div class="btns"><button class="btn plain" id="redo">다시 풀기</button>${nx ? `<button class="btn" data-go="${nx[0]}">다음: ${esc(nx[1])}</button>` : `<button class="btn" data-go="#quiz">목록으로</button>`}</div>`;
+  }
+  const i = Q.list[Q.idx], st = Q.ans[i];
+  return bar + `<div class="qno"><span>${esc(BANK[i].t)}</span></div>${qBody(i)}${optHTML(i, st)}<div id="fb">${st ? fbHTML(i) : ''}</div>`;
+}
+function fbHTML(i){ const st = quiz.ans[i], last = quiz.idx >= quiz.list.length - 1;
+  return `<div class="fb ${st.ok ? 'ok' : 'no'}"><b>${st.ok ? '정답' : `오답, 정답은 ${BANK[i].a + 1}번`}</b>${esc(BANK[i].why)}</div><div class="sticky"><button class="btn" id="qnext">${last ? '결과 보기' : '다음 문제'}</button></div>`; }
+function nextTopic(){ if (quiz.r.wrong) return null; const [u, t] = quiz.r.n; for (let uu = u, tt = t + 1; uu < UNITS.length; uu++, tt = 0) for (; tt < UNITS[uu].ch.length; tt++) if (UNITS[uu].ch[tt].qs.length) return [`#q-${uu}-${tt}`, UNITS[uu].ch[tt].n]; return null; }
+function answer(k){
+  const Q = quiz, i = Q.list[Q.idx]; if (Q.ans[i]) return;
+  const ok = k === BANK[i].a; Q.ans[i] = {ok, pick: k}; res[i] = ok ? 1 : 0; res['p' + i] = k; saveRes();
+  $('#qz').innerHTML = quizHTML();
+  $('#qnext')?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+
+/* exam list */
+function pExam(r){
+  if (r.depth === 0) {
+    setBar('처음', '#', '모의고사');
+    return `<h1>모의고사</h1><p class="intro">20문항을 다 풀고 제출하면 채점합니다. 세 회차의 문항은 겹치지 않습니다.</p>
+      <div class="group" style="margin-top:18px">${SETS.map((s, k) => { const rec = exRec[s.id]; return `<button class="row" data-go="#e-${k}"><span class="tx"><span class="t1">${s.name}</span>${s.qs ? '' : '<span class="t2">풀 때마다 새로 뽑음</span>'}</span><span class="rt">${rec ? `최고 ${rec.best}점` : ''}</span>${CHEV}</button>`; }).join('')}</div>
+      <div class="sh"><span>문항 구성</span></div><div class="group ut">${PLAN.map(([t, n]) => `<div style="grid-template-columns:1fr auto"><span>${t}</span><span class="v">${n}문항</span></div>`).join('')}</div>`;
+  }
+  const s = SETS[r.n[0]]; if (!s) return pExam({depth: 0});
+  setBar('모의고사', '#exam', s.name);
+  const rec = exRec[s.id];
+  return `<h1>${s.name}</h1><p class="intro">20문항 · 시간은 재기만 합니다.</p>
+    ${rec ? `<div class="sh"><span>기록</span></div><div class="group ut"><div style="grid-template-columns:1fr auto"><span>최고 점수</span><span class="v">${rec.best} / 20</span></div><div style="grid-template-columns:1fr auto"><span>최근 점수</span><span class="v">${rec.last} / 20</span></div><div style="grid-template-columns:1fr auto"><span>최근 걸린 시간</span><span class="v">${rec.time}</span></div></div>` : ''}
+    <div style="margin-top:22px"><button class="btn" id="start" data-k="${r.n[0]}">시작</button></div>`;
+}
+
+/* exam */
+let X = null, tick;
+const EX = $('#exam');
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+function startExam(s){
+  const qs = s.qs || PLAN.flatMap(([t, n]) => shuffled(ALLQ.filter(i => BANK[i].t === t), rng(Date.now() % 2147483646 + 1)).slice(0, n));
+  X = {s, qs, ans: Array(qs.length).fill(null), cur: 0, t0: Date.now(), done: false};
+  EX.hidden = false; document.body.style.overflow = 'hidden';
+  clearInterval(tick); tick = setInterval(() => { const e = $('#tm'); if (X && !X.done && e) e.textContent = mmss(Math.floor((Date.now() - X.t0) / 1000)); }, 1000);
+  drawExam(0);
+}
+function exBar(right){ return `<div class="exbar"><div class="wrap"><button class="x" id="exit">${X.done ? '닫기' : '그만두기'}</button><b style="margin-left:auto;margin-right:auto">${esc(X.s.name)}</b><span class="tm" id="tm" style="margin-left:0">${right}</span></div><div class="prog"><i id="pg"></i></div></div>`; }
+function drawExam(dir){
+  const i = X.qs[X.cur], n = X.qs.length;
+  EX.innerHTML = exBar(mmss(Math.floor((Date.now() - X.t0) / 1000))) +
+    `<div class="wrap exq"><div class="${dir > 0 ? 'page' : dir < 0 ? 'page fromleft' : ''}"><div class="qno"><span>${X.cur + 1}번</span><span>${esc(BANK[i].t)}</span></div>${qBody(i)}${optHTML(i, null, X.ans[X.cur])}</div></div>
+    <div class="exfoot"><div class="wrap"><div class="pal">${X.qs.map((_, k) => `<button data-n="${k}" class="${X.ans[k] !== null ? 'a' : ''} ${k === X.cur ? 'c' : ''}">${k + 1}</button>`).join('')}</div>
+    <div class="btns"><button class="btn plain" id="prev" ${X.cur ? '' : 'disabled'}>이전</button>${X.cur < n - 1 ? '<button class="btn plain" id="nextq">다음</button>' : ''}<button class="btn" id="submit">제출</button></div></div></div>`;
+  requestAnimationFrame(() => { $('#pg').style.width = X.ans.filter(a => a !== null).length / n * 100 + '%'; EX.querySelector('.pal .c')?.scrollIntoView({inline: 'center', block: 'nearest'}); });
+  EX.scrollTop = 0;
+}
+function moveX(d){ const t = X.cur + d; if (t < 0 || t >= X.qs.length) return; X.cur = t; drawExam(d); }
+function sheet(title, msg, okL, onOk, noL){
+  const m = document.createElement('div'); m.className = 'sheet';
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="btns"><button class="btn" data-a="ok">${esc(okL)}</button><button class="btn plain" data-a="no">${esc(noL)}</button></div></div>`;
+  m.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (e.target === m || a) { m.remove(); if (a?.dataset.a === 'ok') onOk(); } });
+  document.body.appendChild(m);
+}
+function submit(){ const left = X.ans.filter(a => a === null).length; if (left) sheet(`${left}문항을 안 풀었습니다`, '안 푼 문항은 틀린 것으로 채점됩니다.', '제출', finish, '계속 풀기'); else finish(); }
+function finish(){
+  X.done = true; clearInterval(tick);
+  const sec = Math.floor((Date.now() - X.t0) / 1000), n = X.qs.length, right = X.qs.filter((i, k) => X.ans[k] === BANK[i].a).length;
+  X.qs.forEach((i, k) => { if (X.ans[k] !== null) { res[i] = X.ans[k] === BANK[i].a ? 1 : 0; res['p' + i] = X.ans[k]; } }); saveRes();
+  const old = exRec[X.s.id]; exRec[X.s.id] = {best: Math.max(old?.best || 0, right), last: right, time: mmss(sec)}; store.set('app4-exam', exRec);
+  const byT = PLAN.map(([t]) => { const ks = X.qs.map((_, k) => k).filter(k => BANK[X.qs[k]].t === t); return [t, ks.filter(k => X.ans[k] === BANK[X.qs[k]].a).length, ks.length]; });
+  const wrong = X.qs.map((i, k) => [i, k]).filter(([i, k]) => X.ans[k] !== BANK[i].a);
+  EX.innerHTML = exBar(mmss(sec)) + `<div class="wrap" style="padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))"><div class="page">
+    <div class="score">${right}<small> / ${n}</small></div><p class="intro">${mmss(sec)} 걸림${old && right > old.best ? ' · 최고 점수' : ''}</p>
+    <div class="sh"><span>단원별</span></div><div class="group ut">${byT.map(([t, o, m]) => `<div><span>${t}</span><span class="tr"><i data-w="${m ? o / m * 100 : 0}"></i></span><span class="v">${o}/${m}</span></div>`).join('')}</div>
+    ${wrong.length ? `<div class="sh"><span>틀린 문항 ${wrong.length}개</span></div>` + wrong.map(([i, k]) => `<div class="rv"><div class="qno"><span>${k + 1}번</span><span>${esc(BANK[i].t)}</span></div>${qBody(i)}${optHTML(i, {pick: X.ans[k] ?? -1})}<p class="fb ${X.ans[k] === null ? 'no' : ''}" style="animation:none">${X.ans[k] === null ? '<b>안 풂</b>' : ''}${esc(BANK[i].why)}</p></div>`).join('') : ''}
+    <div class="btns" style="margin-top:20px"><button class="btn plain" id="exit2">닫기</button><button class="btn" id="again">다시 풀기</button></div></div></div>`;
+  EX.scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#pg').style.width = '100%'; EX.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'); }));
+}
+function closeExam(){ EX.hidden = true; document.body.style.overflow = ''; clearInterval(tick); X = null; route(); }
+EX.addEventListener('click', e => {
+  if (e.target.closest('#exit,#exit2')) { if (X && !X.done && X.ans.some(a => a !== null)) sheet('모의고사를 그만둘까요?', '고른 답은 저장되지 않습니다.', '그만두기', closeExam, '계속 풀기'); else closeExam(); return; }
+  if (!X) return;
+  if (e.target.closest('#again')) { startExam(X.s); return; }
+  if (X.done) return;
+  const o = e.target.closest('.opt'); if (o) { X.ans[X.cur] = +o.dataset.k; EX.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b === o)); EX.querySelectorAll('.pal button')[X.cur].classList.add('a'); $('#pg').style.width = X.ans.filter(a => a !== null).length / X.qs.length * 100 + '%'; return; }
+  const d = e.target.closest('[data-n]'); if (d) { const t = +d.dataset.n, dir = Math.sign(t - X.cur); X.cur = t; drawExam(dir); return; }
+  if (e.target.closest('#prev')) moveX(-1); else if (e.target.closest('#nextq')) moveX(1); else if (e.target.closest('#submit')) submit();
+});
+
+/* global clicks */
+document.addEventListener('click', e => {
+  if (e.target.closest('#exam') || e.target.closest('.sheet')) return;
+  const cp = e.target.closest('[data-copy]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.copy).then(() => { cp.textContent = '복사됨'; setTimeout(() => cp.textContent = '복사', 1300); }, () => { cp.textContent = '복사 안 됨'; }); } catch (_) { cp.textContent = '복사 안 됨'; } return; }
+  const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === (location.hash || '#')) route(); else go(g.dataset.go); return; }
+  const o = e.target.closest('#qz .opt'); if (o && !o.disabled) { answer(+o.dataset.k); return; }
+  if (e.target.closest('#qnext')) { quiz.idx++; $('#qz').innerHTML = quizHTML(); scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (e.target.closest('#redo')) { quiz.ans = {}; quiz.idx = 0; $('#qz').innerHTML = quizHTML(); return; }
+  const st = e.target.closest('#start'); if (st) { startExam(SETS[+st.dataset.k]); return; }
+  if (e.target.closest('#clr')) { sheet('기록을 지울까요?', '푼 문제와 모의고사 점수가 모두 지워집니다.', '지우기', () => { res = {}; exRec = {}; saveRes(); store.set('app4-exam', exRec); route(); }, '취소'); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'find') { findQ = e.target.value; $('#list').innerHTML = conceptList(); } });
+function after(){ const f = $('#find'); if (f && findQ) f.focus(); }
+addEventListener('scroll', () => $('#bar').classList.toggle('line', scrollY > 30), {passive: true});
+addEventListener('keydown', e => {
+  if (document.querySelector('.sheet')) { if (e.key === 'Escape') document.querySelector('.sheet').remove(); return; }
+  if (e.target.matches('input')) return;
+  if (X && !X.done && !EX.hidden) { const b = EX.querySelectorAll('.opt'); if (/^[1-4]$/.test(e.key) && b[+e.key - 1]) b[+e.key - 1].click(); if (e.key === 'ArrowRight') moveX(1); if (e.key === 'ArrowLeft') moveX(-1); return; }
+  if ($('#qz')) { const b = document.querySelectorAll('#qz .opt'); if (/^[1-4]$/.test(e.key) && b[+e.key - 1] && !b[0].disabled) answer(+e.key - 1); else if (e.key === 'Enter' && $('#qnext')) $('#qnext').click(); }
+});
+route();
+}
+</script>
