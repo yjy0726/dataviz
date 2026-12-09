@@ -332,7 +332,7 @@ function setBar(backLabel, backHash, title){
   $('#mid').textContent = title || '';
   $('#rslot').innerHTML = '';
 }
-const KEYS = [[['↑', '↓'], '항목 고르기'], [['Enter'], '열기, 다음 문제'], [['Esc'], '뒤로'], [['←', '→'], '이전, 다음'], [['1', '4'], '답 고르기'], [['/'], '찾기'], [['S'], '저장'], [['?'], '키 목록']];
+const KEYS = [[['↑', '↓'], '항목 고르기'], [['Enter'], '열기, 다음 문제'], [['←'], '이전 단계로'], [['→'], '고른 항목 열기'], [['[', ']'], '이전, 다음 항목'], [['1', '4'], '답 고르기'], [['/'], '찾기'], [['S'], '저장'], [['?'], '키 목록']];
 const keyDL = () => KEYS.map(([k, d]) => `<dt>${k.map(x => `<kbd>${x}</kbd>`).join(k[0] === '1' ? '~' : '')}</dt><dd>${d}</dd>`).join('');
 $('#keylist').innerHTML = keyDL();
 function keyHelp(){ if (document.querySelector('.sheet')) return; const m = document.createElement('div'); m.className = 'sheet'; m.innerHTML = `<div class="box keys" style="display:block" role="dialog" aria-modal="true"><h3 style="margin-bottom:16px">키보드로 쓰기</h3><dl>${keyDL()}</dl><div class="btns" style="margin-top:22px"><button class="btn plain" data-a="no">닫기</button></div></div>`; m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-a]')) m.remove(); }); document.body.appendChild(m); m.querySelector('button').focus(); }
@@ -573,12 +573,13 @@ document.addEventListener('click', e => {
   if (e.target.closest('#clr')) { sheet('기록을 지울까요?', '푼 문제와 모의고사 점수가 모두 지워집니다.', '지우기', () => { res = {}; exRec = {}; saveRes(); store.set('app4-exam', exRec); route(); }, '취소'); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'find') { findQ = e.target.value; $('#list').innerHTML = conceptList(); } });
-function after(){ const f = $('#find'); if (f && findQ) { f.focus(); return; } if (kbd) { kbd = false; const it = navItems(); if (it[0]) it[0].focus({preventScroll: true}); } }
+function after(){ const f = $('#find'); if (f && findQ) { f.focus(); return; } if (kbd) { kbd = false; const it = navItems(), f = it.find(b => fromH && b.dataset.go === fromH) || it[0]; fromH = ''; if (f) { f.focus({preventScroll: true}); if (f !== it[0]) f.scrollIntoView({block: 'center'}); } } }
 addEventListener('scroll', () => $('#bar').classList.toggle('line', scrollY > 30), {passive: true});
 let kbd = false;
 const navItems = () => [...document.querySelectorAll('#view .row, #view .pick, #qz .opt')].filter(b => !b.disabled && b.offsetParent);
 function moveFocus(d){ const it = navItems(); if (!it.length) return false; let k = it.indexOf(document.activeElement); k = k < 0 ? (d > 0 ? 0 : it.length - 1) : Math.max(0, Math.min(it.length - 1, k + d)); it[k].focus(); it[k].scrollIntoView({block: 'nearest'}); return true; }
-const goBack = () => { const b = $('#backslot .back'); if (b) { kbd = true; b.click(); } };
+let fromH = '';
+const goBack = () => { const b = $('#backslot .back'); if (b) { kbd = true; fromH = location.hash; b.click(); } };
 const pnBtn = k => { const b = document.querySelectorAll('#view .pn button')[k]; if (b && !b.disabled) { kbd = true; b.click(); return true; } return !!document.querySelector('#view .pn'); };
 document.addEventListener('click', e => { if (e.target.closest('#khelp')) keyHelp(); });
 addEventListener('keydown', e => {
@@ -609,8 +610,10 @@ addEventListener('keydown', e => {
   }
   if (K === 'ArrowDown' || K === 'j') { if (moveFocus(1)) e.preventDefault(); return; }
   if (K === 'ArrowUp' || K === 'k') { if (moveFocus(-1)) e.preventDefault(); return; }
-  if (K === 'ArrowRight') { if (pnBtn(1)) return; if (onBtn && act.closest('#view') && act.dataset.go) { kbd = true; act.click(); } return; }
-  if (K === 'ArrowLeft') { if (pnBtn(0)) return; goBack(); return; }
+  if ((K === 'ArrowRight' && e.shiftKey) || K === ']') { pnBtn(1); return; }
+  if ((K === 'ArrowLeft' && e.shiftKey) || K === '[') { pnBtn(0); return; }
+  if (K === 'ArrowRight') { if (onBtn && act.closest('#view') && act.dataset.go) { kbd = true; act.click(); } else { const it = navItems(); if (it.length && !it[0].matches('.opt')) moveFocus(1); } return; }
+  if (K === 'ArrowLeft') { goBack(); return; }
   if (K === 'Escape' || K === 'Backspace') { e.preventDefault(); goBack(); return; }
   if (K === 'Enter' && onBtn && act.dataset.go) kbd = true;
   if (K === 'Enter' && !onBtn && $('#start')) { e.preventDefault(); $('#start').click(); return; }
