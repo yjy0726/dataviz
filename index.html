@@ -42,7 +42,7 @@ h1.code{font:700 clamp(24px,6.4vw,30px)/1.25 'JetBrains Mono',monospace;letter-s
 .sh{font-size:14px;font-weight:700;color:var(--ink);margin:30px 0 0;padding-bottom:7px;border-bottom:1.5px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
 .sh+.group,.sh+.block,.sh+.expl,.sh+.ut{border-top:0}
 .group{background:var(--card);border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)}
-.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:13px 4px 13px 0;cursor:pointer;position:relative;min-height:54px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:13px 8px 13px 8px;cursor:pointer;position:relative;min-height:54px}
 .row+.row{border-top:1px solid var(--line)}
 .row:active{background:var(--sel)}
 @media(hover:hover){.row:hover{background:var(--sel)}.row:hover .chev{color:var(--accd);transform:translateX(2px)}}
@@ -190,12 +190,81 @@ input.blank.bad{border-bottom-color:var(--no);color:var(--no);background:color-m
 .rv .block{border:1px solid var(--line)}
 .rv .opt{padding:10px 12px}
 .rv .opt:not(.good):not(.bad){border-color:var(--line);border-width:1px}
+.row:focus-visible,.pick:focus-visible,.opt:focus-visible,.pn button:focus-visible{outline:2.5px solid var(--acc);outline-offset:-2.5px;background:var(--sel)}
+.pick.p3:focus-visible{background:var(--ink)}
+.pick.p2:focus-visible{background:var(--pink)}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1.5px solid var(--rule);border-bottom-width:3px;font:600 12.5px/1.4 'JetBrains Mono',ui-monospace,monospace;text-align:center;color:var(--ink);background:var(--card)}
+.keys{display:none}
+.keys dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;align-items:center;font-size:14px}
+.keys dt{display:flex;gap:4px;white-space:nowrap}
+.keys dd{margin:0;color:var(--sub)}
+.keys h4{margin:0 0 12px;font-size:14px;font-weight:800}
+.khelp{display:none;background:none;border:1.5px solid var(--rule);font-size:13px;font-weight:700;padding:3px 10px;cursor:pointer;margin-right:8px}
+@media(hover:hover) and (min-width:900px){.khelp{display:inline-block}}
+@media(min-width:1024px){
+.wrap{max-width:920px}
+.hero .in{max-width:920px}
+body{font-size:17.5px}
+h1{font-size:50px;margin:18px 0 8px}
+h1.code{font-size:36px;margin-top:20px}
+.bar .wrap{height:58px}
+.back{font-size:17.5px}
+.intro{font-size:17.5px}
+.lead{font-size:19px}
+.sh{font-size:15.5px;margin-top:38px}
+.row{min-height:64px;padding:16px 12px}
+.row .t1{font-size:19.5px}
+.row .t1.mono{font-size:17.5px}
+.row .t2{font-size:15.5px;margin-top:3px}
+.expl li{font-size:18.5px;padding:15px 4px;grid-template-columns:30px minmax(0,1fr)}
+.expl li::before{font-size:17px}
+.block pre{font-size:16px;padding:18px 20px}
+.block .hd{font-size:14px;padding:10px 18px}
+.dft{font-size:15px}
+.dft td,.dft th{padding:9px 18px}
+.fig{padding:18px 16px 12px}
+.fig svg{max-height:560px}
+.note{font-size:17px}
+.pn span{font-size:17px}
+.pn small{font-size:14px}
+.search{height:52px}
+.search input{font-size:18px}
+.hero{padding:22px 0 44px}
+.hero h1{font-size:84px}
+.hero p{font-size:19px;margin-top:16px}
+.hero svg{width:220px}
+.picks{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}
+.pick.p1{grid-column:auto}
+.pick+.pick{border-top:0;border-left:1.5px solid var(--rule)}
+.pick.p1,.pick.p2,.pick.p3{min-height:230px;padding:26px 24px 24px;grid-template-columns:minmax(0,1fr);align-content:space-between}
+.pick b{font-size:34px}
+.pick span{font-size:16px;grid-row:3}
+.pick svg{grid-column:1;grid-row:2;width:28px;height:28px;align-self:end}
+.ask{font-size:23px;margin-top:22px}
+.opt{padding:16px 18px;gap:14px}
+.opt .k{width:28px;height:28px;font-size:14.5px}
+.opt pre{font-size:16px}
+.opt.t pre{font-size:18px}
+.fb{font-size:17.5px;padding:15px 18px}
+.btn{height:58px;font-size:18px}
+input.blank{font-size:17px}
+.qtop .dots i{width:11px;height:11px}
+.qno{font-size:15.5px}
+.exbar .wrap{height:58px}
+.exbar b,.x{font-size:17.5px}
+.pal button{width:38px;height:38px;font-size:14.5px}
+.ut div{font-size:17px;padding:14px 4px}
+.score{font-size:96px}
+.sheet .box{max-width:560px;padding:28px}
+}
+@media(hover:hover) and (min-width:1340px){.keys{display:block;position:fixed;left:max(20px,calc((100vw - 920px)/2 - 230px));bottom:28px;width:190px;z-index:5;padding:16px 0 0;border-top:1.5px solid var(--rule)}.home .keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
-<div class="bar" id="bar"><div class="wrap"><span id="backslot"></span><span class="mid" id="mid"></span><span id="rslot" style="margin-left:auto"></span></div></div>
+<div class="bar" id="bar"><div class="wrap"><span id="backslot"></span><span class="mid" id="mid"></span><span style="margin-left:auto"></span><button class="khelp" id="khelp" title="키보드 단축키">키보드 ?</button><span id="rslot"></span></div></div>
 <main><div class="wrap" id="view"></div></main>
 <div class="exam" id="exam" hidden></div>
+<aside class="keys" aria-label="키보드"><h4>키보드</h4><dl id="keylist"></dl></aside>
 
 <script>
 {
@@ -263,6 +332,10 @@ function setBar(backLabel, backHash, title){
   $('#mid').textContent = title || '';
   $('#rslot').innerHTML = '';
 }
+const KEYS = [[['↑', '↓'], '항목 고르기'], [['Enter'], '열기, 다음 문제'], [['Esc'], '뒤로'], [['←', '→'], '이전, 다음'], [['1', '4'], '답 고르기'], [['/'], '찾기'], [['S'], '저장'], [['?'], '키 목록']];
+const keyDL = () => KEYS.map(([k, d]) => `<dt>${k.map(x => `<kbd>${x}</kbd>`).join(k[0] === '1' ? '~' : '')}</dt><dd>${d}</dd>`).join('');
+$('#keylist').innerHTML = keyDL();
+function keyHelp(){ if (document.querySelector('.sheet')) return; const m = document.createElement('div'); m.className = 'sheet'; m.innerHTML = `<div class="box keys" style="display:block" role="dialog" aria-modal="true"><h3 style="margin-bottom:16px">키보드로 쓰기</h3><dl>${keyDL()}</dl><div class="btns" style="margin-top:22px"><button class="btn plain" data-a="no">닫기</button></div></div>`; m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-a]')) m.remove(); }); document.body.appendChild(m); m.querySelector('button').focus(); }
 function route(){
   const r = parse(location.hash), V = $('#view');
   const dir = r.lv > prevLv ? 1 : r.lv < prevLv ? -1 : 0;
@@ -500,15 +573,51 @@ document.addEventListener('click', e => {
   if (e.target.closest('#clr')) { sheet('기록을 지울까요?', '푼 문제와 모의고사 점수가 모두 지워집니다.', '지우기', () => { res = {}; exRec = {}; saveRes(); store.set('app4-exam', exRec); route(); }, '취소'); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'find') { findQ = e.target.value; $('#list').innerHTML = conceptList(); } });
-function after(){ const f = $('#find'); if (f && findQ) f.focus(); }
+function after(){ const f = $('#find'); if (f && findQ) { f.focus(); return; } if (kbd) { kbd = false; const it = navItems(); if (it[0]) it[0].focus({preventScroll: true}); } }
 addEventListener('scroll', () => $('#bar').classList.toggle('line', scrollY > 30), {passive: true});
+let kbd = false;
+const navItems = () => [...document.querySelectorAll('#view .row, #view .pick, #qz .opt')].filter(b => !b.disabled && b.offsetParent);
+function moveFocus(d){ const it = navItems(); if (!it.length) return false; let k = it.indexOf(document.activeElement); k = k < 0 ? (d > 0 ? 0 : it.length - 1) : Math.max(0, Math.min(it.length - 1, k + d)); it[k].focus(); it[k].scrollIntoView({block: 'nearest'}); return true; }
+const goBack = () => { const b = $('#backslot .back'); if (b) { kbd = true; b.click(); } };
+const pnBtn = k => { const b = document.querySelectorAll('#view .pn button')[k]; if (b && !b.disabled) { kbd = true; b.click(); return true; } return !!document.querySelector('#view .pn'); };
+document.addEventListener('click', e => { if (e.target.closest('#khelp')) keyHelp(); });
 addEventListener('keydown', e => {
-  if (document.querySelector('.sheet')) { if (e.key === 'Escape') document.querySelector('.sheet').remove(); return; }
+  const sh = document.querySelector('.sheet');
+  if (sh) { if (e.key === 'Escape') sh.remove(); return; }
   if (e.target.id === 'bin' && e.key === 'Enter') { e.preventDefault(); answerBlank(); return; }
-  if (e.target.matches('input')) return;
-  if (X && !X.done && !EX.hidden) { const b = EX.querySelectorAll('.opt'); if (/^[1-4]$/.test(e.key) && b[+e.key - 1]) b[+e.key - 1].click(); if (e.key === 'ArrowRight') moveX(1); if (e.key === 'ArrowLeft') moveX(-1); return; }
-  if ($('#qz')) { const b = document.querySelectorAll('#qz .opt'); if (/^[1-4]$/.test(e.key) && b[+e.key - 1] && !b[0].disabled) answer(+e.key - 1); else if (e.key === 'Enter' && $('#qnext')) $('#qnext').click(); }
-});
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.id === 'find') { if (e.key === 'ArrowDown') { e.preventDefault(); e.target.blur(); moveFocus(1); } else if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.target.matches('input,textarea')) return;
+  const K = e.key;
+  if (K === '?') { keyHelp(); return; }
+  if (X && !EX.hidden) {
+    if (K === 'Escape') { EX.querySelector('#exit')?.click(); return; }
+    if (X.done) return;
+    const b = EX.querySelectorAll('.opt');
+    if (/^[1-4]$/.test(K) && b[+K - 1]) b[+K - 1].click();
+    else if (K === 'ArrowUp' || K === 'ArrowDown') { e.preventDefault(); const c = X.ans[X.cur], n = c === null ? (K === 'ArrowDown' ? 0 : b.length - 1) : Math.max(0, Math.min(b.length - 1, c + (K === 'ArrowDown' ? 1 : -1))); b[n]?.click(); }
+    else if (K === 'ArrowRight') moveX(1);
+    else if (K === 'ArrowLeft') moveX(-1);
+    else if (K === 'Enter') { e.preventDefault(); if (X.cur < X.qs.length - 1) moveX(1); else submit(); }
+    return;
+  }
+  const act = document.activeElement, onBtn = act && act.matches('button') && act !== document.body;
+  if ($('#qz')) {
+    const b = document.querySelectorAll('#qz .opt');
+    if (/^[1-4]$/.test(K) && b[+K - 1] && !b[0].disabled) { answer(+K - 1); return; }
+    if (K === 'Enter' && !onBtn) { const n = $('#qnext') || $('#redo') && null; if ($('#qnext')) { e.preventDefault(); $('#qnext').click(); $('#bin')?.focus(); } else if ($('#bin')) $('#bin').focus(); return; }
+  }
+  if (K === 'ArrowDown' || K === 'j') { if (moveFocus(1)) e.preventDefault(); return; }
+  if (K === 'ArrowUp' || K === 'k') { if (moveFocus(-1)) e.preventDefault(); return; }
+  if (K === 'ArrowRight') { if (pnBtn(1)) return; if (onBtn && act.closest('#view') && act.dataset.go) { kbd = true; act.click(); } return; }
+  if (K === 'ArrowLeft') { if (pnBtn(0)) return; goBack(); return; }
+  if (K === 'Escape' || K === 'Backspace') { e.preventDefault(); goBack(); return; }
+  if (K === 'Enter' && onBtn && act.dataset.go) kbd = true;
+  if (K === 'Enter' && !onBtn && $('#start')) { e.preventDefault(); $('#start').click(); return; }
+  if (K === '/') { const f = $('#find'); if (f) { e.preventDefault(); f.focus(); } else if (location.hash !== '#concept') { e.preventDefault(); go('#concept'); setTimeout(() => $('#find')?.focus(), 0); } return; }
+  if (K === 's' || K === 'S') { $('#rslot .sv')?.click(); return; }
+  if (document.body.classList.contains('home') && /^[1-3]$/.test(K)) { kbd = true; document.querySelectorAll('.pick')[+K - 1]?.click(); }
+}, true);
 route();
 }
 </script>
